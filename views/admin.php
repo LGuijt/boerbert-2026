@@ -5,6 +5,8 @@
 <!--//* info: displayt defectmeldingen -->
 <?php include __DIR__.'/meldingen.php' ?>
 
+<?php include __DIR__.'/analytics.php' ?>
+
 <!--//* info: zodat bert de poortjes kan testen zonder pas -->
 <h2>Pas-scans</h2>
 <div class="card"><div class="mut">Test-pas (de echte lezers sturen naar <code>api.php</code> met de scanner-sleutel)</div>
@@ -13,6 +15,8 @@
 
 <!--//* info: loop voor bijna alle facilities-->
 <div class="grid" style="margin-top:12px">
+
+
 <?php foreach(FACILITIES as $id=>$f): $cap=capacity($id); ?>
   <div class="card">
     <h3><?=$f['i']?> <?=h($f['n'])?></h3>

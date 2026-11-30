@@ -1,0 +1,26 @@
+{
+  "hourly_traffic": [8, 5, 3, 2, 2, 5, 12, 24, 39, 48, 57, 63, 69, 73, 78, 82, 79, 73, 66, 56, 43, 31, 21, 13],
+  "weekly_traffic": {
+    "Maandag": 54,
+    "Dinsdag": 60,
+    "Woensdag": 66,
+    "Donderdag": 71,
+    "Vrijdag": 84,
+    "Zaterdag": 92,
+    "Zondag": 76
+  },
+  "monthly_traffic": {
+    "Januari": 18,
+    "Februari": 20,
+    "Maart": 26,
+    "April": 36,
+    "Mei": 50,
+    "Juni": 70,
+    "Juli": 94,
+    "Augustus": 89,
+    "September": 62,
+    "Oktober": 42,
+    "November": 27,
+    "December": 19
+  }
+}
