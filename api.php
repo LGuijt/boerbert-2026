@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/lib.php';
 
@@ -8,11 +7,10 @@ state_open();
 
 $key = $_SERVER['HTTP_X_KEY'] ?? '';
 
-$who = hash_equals(ADMIN_KEY, $key)
-    ? 'admin'
-    : (hash_equals(SCANNER_KEY, $key)
-        ? 'scanner'
-        : 'guest');
+//* info: alleen de pasjeslezers mogen hier scannen (ADMIN_KEY bestaat niet meer)
+$who = hash_equals(SCANNER_KEY, $key)
+    ? 'scanner'
+    : 'guest';
 
 $data = json_decode(
     file_get_contents('php://input'),

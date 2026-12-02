@@ -3,12 +3,12 @@
 //todo (aanpassen!)
 const BERT_MAIL   = 'bert@example.com';     //* info: e-mailadres van Bert
 const FROM_MAIL   = 'camping@example.com';  //* info: afzender (liefst een adres op jullie eigen domein)
-const ADMIN_KEY   = 'verander-mij';         //* info wachtwoord beheer (Bert)
-const STAFF_KEY   = 'verander-mij-personeel'; //* info: wachtwoord beheer (personeel)
 const SCANNER_KEY = 'verander-mij-ook';     //* info: sleutel voor de pasjeslezers
 const LAT = 52.09; const LON = 5.12;        //* info: locatie camping (voor zonsondergang)
+//* info: ADMIN_KEY en STAFF_KEY zijn weg: inloggen gaat nu via accounts (auth.php + auth_store.php)
 // ===============================
 date_default_timezone_set('Europe/Amsterdam');
+require_once __DIR__.'/auth_store.php'; //* info: voor pass_by_uid() in de scan-actie
 
 //* info: cap = max tegelijk (0/leeg = geen limiet) | u = groep losse units, cap = aantal werkende units
 //* info: man = Bert kan open/dicht zetten | sun = dicht na zonsondergang | always = altijd open
@@ -179,8 +179,10 @@ function unit_card($title,$g,$mode,$usageData=null,$usageName=''){ global $S; in
 
 //* info: acties
 //* info:  $who: 'admin' (Bert) | 'staff' (personeel) | 'scanner' | 'guest'. Geeft null bij succes, anders [melding, httpcode]
+//* info:  $ACTOR (global, gezet in index.php): 'pas 1001' voor een ingelogde gast, anders leeg
 function act($a,$b,$who){
-  global $S,$poolOpen;
+  global $S,$poolOpen,$ACTOR;
+  $ACTOR = $ACTOR ?? '';
   $admin = $who=='admin'; $staff = $admin || $who=='staff'; $scanner = $admin || $who=='scanner'; $no = ['Geen toegang',401];
 
   if($a=='pressure_dismiss'){
@@ -223,18 +225,14 @@ function act($a,$b,$who){
           return ['Ongeldige scan', 400];
       }
 
-      // Voorlopige testkaarten.
-      // Later vervangen door gastenregistratie.
-      $allowedCards = [
-          'A20E9451',
-          '92237F51'
-      ];
+      // Pasjes komen uit data/passes.json (zie auth_store.php).
+      // Onbekende of uitgeschakelde pasjes komen er niet in.
+      $in = $S['in'][$f] ?? [];
 
-      if (!in_array($card, $allowedCards, true)) {
+      // Wie al binnen is mag altijd uitchecken, ook als de pas inmiddels is uitgeschakeld.
+      if (pass_by_uid($card) === null && !in_array($card, $in, true)) {
           return ['Onbekende kaart', 403];
       }
-
-      $in = $S['in'][$f] ?? [];
 
       // Voorkom direct dubbel scannen.
       $now = microtime(true);
