@@ -1,5 +1,7 @@
 <!--//* info: pagina voor de gasten -->
 
+<?php $weeklyUsage=weekly_usage_last_30_days(); ?>
+
 <div class="grid">
 <?php foreach(FACILITIES as $id=>$f):
   [$tekst,$kleur,$sub] = status($id); $o=count($S['in'][$id] ?? []); $cap=capacity($id); ?>
@@ -57,9 +59,10 @@
       <?php if(isset($f['u']) && working($f['u'])<count($S['u'][$f['u']])): ?> · <?=working($f['u'])?> van <?=count($S['u'][$f['u']])?> werken<?php endif ?>
       <?=!empty($f['always']) ? ' · altijd open' : ''?></div>
     <?php if(isset($f['u'])): units($f['u'],'guest');
-    elseif(empty($S['def'][$id])): ?><a class="btn d" href="?melden=<?=$id?>">⚠️ Werkt niet? Meld het</a><?php endif ?>
+    else: ?><a class="btn d" href="?melden=<?=$id?>">Probleem melden</a><?php endif ?>
+    <?php $chartFacilityName=short_name($id); $chartData=$weeklyUsage[$id]; include __DIR__.'/usage_chart.php'; ?>
   </div>
 <?php endforeach ?>
 
-  <?php unit_card('🧺 Wasruimte','m','guest') ?>
+  <?php unit_card('🧺 Wasruimte','m','guest',$weeklyUsage['wasruimte'],'Wasruimte') ?>
 </div>

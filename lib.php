@@ -29,7 +29,7 @@ function state_open(){
   $dir = __DIR__.'/data';
   if(!is_dir($dir)){ mkdir($dir,0750); file_put_contents("$dir/.htaccess","Require all denied\n"); }
   $fh = fopen("$dir/state.json",'c+'); flock($fh,LOCK_EX);
-  $S = (json_decode(stream_get_contents($fh),true) ?: []) + ['in'=>[],'vis'=>[],'def'=>[],'u'=>[],'open'=>['stal'=>1,'kantine'=>1],'meld'=>[],'hok'=>[],'clean'=>[],'rl'=>[]];
+  $S = (json_decode(stream_get_contents($fh),true) ?: []) + ['in'=>[],'vis'=>[],'def'=>[],'u'=>[],'open'=>['stal'=>1,'kantine'=>1],'meld'=>[],'hok'=>[],'clean'=>[],'rl'=>[],'usage_alerts'=>[],'meld_id'=>0];
   foreach(UNITS as $g=>$u){ //* info: oude 'mach' wordt overgenomen
     $old = $S['u'][$g] ?? ($g=='m' ? ($S['mach'] ?? []) : []);
     $S['u'][$g] = array_pad(array_slice($old,0,$u['n']),$u['n'],1);
@@ -97,6 +97,69 @@ function label($k){ $u=unit($k); return $u ? UNITS[$u[0]]['name'].' '.($u[1]+1) 
 function working($g){ global $S; return array_sum($S['u'][$g]); }
 function capacity($id){ $f=FACILITIES[$id]; return isset($f['u']) ? working($f['u']) : ($f['cap'] ?? 0); }
 function is_closed($id){ global $S; return !empty(FACILITIES[$id]['man']) && empty($S['open'][$id]); }
+function pressure_spike($id){
+  global $S;
+  if(!in_array($id,['douche','wc'],true)) return false;
+  $cap=capacity($id);
+  return $cap>0 && count($S['in'][$id] ?? [])/$cap>=0.8;
+}
+function weekly_usage_last_30_days(){
+  $path=__DIR__.'/data/analytics-sample.json';
+  $json=file_get_contents($path);
+  if($json===false) throw new RuntimeException('Analytics sample data could not be read: '.$path);
+  $sample=json_decode($json,true,512,JSON_THROW_ON_ERROR);
+  if(!is_array($sample)) throw new UnexpectedValueException('Analytics sample data must contain a JSON object.');
+  $weekly=$sample['facility_usage_last_30_days'] ?? null;
+  $days=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'];
+  if(!is_array($weekly) || !is_array($weekly['weekday_factors'] ?? null) ||
+     array_keys($weekly['weekday_factors'])!==$days ||
+     !is_array($weekly['daily_variations'] ?? null) || count($weekly['daily_variations'])!==30 ||
+     !is_array($weekly['facilities'] ?? null)){
+    throw new UnexpectedValueException('Facility sample data must define weekday factors, 30 daily variations, and facility profiles.');
+  }
+  foreach($weekly['weekday_factors'] as $factor){
+    if(!is_numeric($factor) || $factor<0 || $factor>2){
+      throw new UnexpectedValueException('Weekday sample factors must be numbers between 0 and 2.');
+    }
+  }
+  foreach($weekly['daily_variations'] as $factor){
+    if(!is_numeric($factor) || $factor<0 || $factor>2){
+      throw new UnexpectedValueException('Daily sample variations must be numbers between 0 and 2.');
+    }
+  }
+  $dailyMultipliers=array_fill_keys($days,[]);
+  $today=new DateTimeImmutable('today');
+  for($daysAgo=0;$daysAgo<30;$daysAgo++){
+    $date=$today->modify('-'.$daysAgo.' days');
+    $day=$days[(int)$date->format('N')-1];
+    $dailyMultipliers[$day][]=$weekly['weekday_factors'][$day]*$weekly['daily_variations'][$daysAgo];
+  }
+  $period=$today->modify('-29 days')->format('d-m-Y').' t/m '.$today->format('d-m-Y');
+  $usage=[];
+  foreach(array_merge(array_keys(FACILITIES),['wasruimte']) as $facilityId){
+    $profile=$weekly['facilities'][$facilityId] ?? null;
+    if(!is_array($profile) || !isset($profile['scale_max'],$profile['hourly_average']) ||
+       !is_numeric($profile['scale_max']) || $profile['scale_max']<=0 ||
+       !is_array($profile['hourly_average']) || count($profile['hourly_average'])!==24){
+      throw new UnexpectedValueException('30-day sample data is missing a valid 24-hour profile for '.$facilityId.'.');
+    }
+    foreach($profile['hourly_average'] as $value){
+      if(!is_numeric($value) || $value<0 || $value>$profile['scale_max']){
+        throw new UnexpectedValueException('Hourly averages must be non-negative and fit the chart scale for '.$facilityId.'.');
+      }
+    }
+    $profile['days']=[];
+    $profile['sample_counts']=[];
+    foreach($dailyMultipliers as $day=>$factors){
+      $averageFactor=array_sum($factors)/count($factors);
+      $profile['days'][$day]=array_map(fn($value)=>round($value*$averageFactor,1),$profile['hourly_average']);
+      $profile['sample_counts'][$day]=count($factors);
+    }
+    $profile['period']=$period;
+    $usage[$facilityId]=$profile;
+  }
+  return $usage;
+}
 
 //* info: [tekst, kleurklasse, subtekst]
 function status($id){
@@ -112,13 +175,22 @@ function status($id){
 
 //* info: views includen 
 function units($g,$mode){ global $S; include __DIR__.'/views/units.php'; }
-function unit_card($title,$g,$mode){ global $S; include __DIR__.'/views/unit_card.php'; }
+function unit_card($title,$g,$mode,$usageData=null,$usageName=''){ global $S; include __DIR__.'/views/unit_card.php'; }
 
 //* info: acties
 //* info:  $who: 'admin' (Bert) | 'staff' (personeel) | 'scanner' | 'guest'. Geeft null bij succes, anders [melding, httpcode]
 function act($a,$b,$who){
   global $S,$poolOpen;
   $admin = $who=='admin'; $staff = $admin || $who=='staff'; $scanner = $admin || $who=='scanner'; $no = ['Geen toegang',401];
+
+  if($a=='pressure_dismiss'){
+    if(!$staff) return $no;
+    $f=$b['f']??'';
+    if(!in_array($f,['douche','wc'],true)) return ['Ongeldig',400];
+    if(!pressure_spike($f)) return ['Er is geen actieve druktepiek om te negeren',409];
+    $S['usage_alerts'][$f]=1;
+    return null;
+  }
 
   if($a=='pool_schedule' || $a=='pool_schedule_clear'){
     if(!$admin) return $no;
@@ -208,6 +280,7 @@ function act($a,$b,$who){
       }
 
       $S['in'][$f] = $in;
+      if(in_array($f,['douche','wc'],true) && !pressure_spike($f)) unset($S['usage_alerts'][$f]);
       $S['lastscan'][$f][$card] = $now;
 
       $S['scanresult'] = [
@@ -221,22 +294,41 @@ function act($a,$b,$who){
 
   if($a=='report' || $a=='defect'){
     $k=$b['key']??''; if(!valid_key($k)) return ['Ongeldig',400];
-    if($a=='report'){ // gasten: alleen melden, max 5 per uur per IP
+    $reportType=$a=='report' ? ($b['kind']??'defect') : 'defect';
+    if(!in_array($reportType,['defect','maintenance'],true)) return ['Ongeldig',400];
+    if($a=='report'){ // gasten: maximaal 5 meldingen per uur per IP
       $ip=md5($_SERVER['REMOTE_ADDR']??'');
       $S['rl'][$ip]=array_values(array_filter($S['rl'][$ip]??[],fn($t)=>$t>time()-3600));
       if(count($S['rl'][$ip])>=5) return ['Te veel meldingen, probeer het later opnieuw',429];
       $S['rl'][$ip][]=time(); $on=true;
     } else { if(!$staff) return $no; $on=!empty($b['on']); }
 
-    if($u=unit($k)) $S['u'][$u[0]][$u[1]]=$on?0:1; else $S['def'][$k]=$on;
+    if($reportType=='defect'){
+      if($u=unit($k)){
+        $S['u'][$u[0]][$u[1]]=$on?0:1;
+        $facilityId=$u[0]=='d' ? 'douche' : ($u[0]=='w' ? 'wc' : '');
+        if($facilityId && !pressure_spike($facilityId)) unset($S['usage_alerts'][$facilityId]);
+      } else $S['def'][$k]=$on;
+    }
     if($on){
-      $dup=false; foreach($S['meld'] as $m) if($m['k']==$k && !$m['done']) $dup=true;
+      $dup=false;
+      foreach($S['meld'] as $m){
+        if($m['k']==$k && ($m['type']??'defect')==$reportType && !$m['done']) $dup=true;
+      }
       if(!$dup){
         $by=$a=='report'?'gast':'beheer';
-        $S['meld'][]=['k'=>$k,'w'=>label($k),'t'=>date('H:i'),'by'=>$by,'done'=>0];
-        @mail(BERT_MAIL,'Defect: '.label($k),label($k)." is defect gemeld door $by om ".date('H:i')." (".date('d-m-Y').").\nGasten zien nu dat het niet werkt.","From: ".FROM_MAIL);
+        $S['meld_id']=($S['meld_id']??0)+1;
+        $S['meld'][]=['id'=>$S['meld_id'],'k'=>$k,'w'=>label($k),'t'=>date('H:i'),'by'=>$by,'type'=>$reportType,'done'=>0];
+        $subject=($reportType=='maintenance'?'Onderhoudsverzoek: ':'Defect: ').label($k);
+        $message=$reportType=='maintenance'
+          ? 'Onderhoud aangevraagd voor '.label($k)." door $by om ".date('H:i')." (".date('d-m-Y').")."
+          : label($k)." is defect gemeld door $by om ".date('H:i')." (".date('d-m-Y').").\nGasten zien nu dat het niet werkt.";
+        @mail(BERT_MAIL,$subject,$message,"From: ".FROM_MAIL);
       }
-    } else foreach($S['meld'] as &$m) if($m['k']==$k) $m['done']=1;
+    } elseif($reportType=='defect'){
+      foreach($S['meld'] as &$m)
+        if($m['k']==$k && ($m['type']??'defect')=='defect') $m['done']=1;
+    }
     unset($m);
     $S['meld']=array_slice($S['meld'],-50); return null;
   }
@@ -246,6 +338,20 @@ function act($a,$b,$who){
   switch($a){
     case 'open':    if(!$admin) return $no; if(!isset(FACILITIES[$f])) return ['Ongeldig',400]; $S['open'][$f]=!empty($b['on']); break;
     case 'cleaned': if(!isset(FACILITIES[$f])) return ['Ongeldig',400]; $S['vis'][$f]=0; $S['clean'][$f]=date('H:i'); break;
+    case 'maintenance_done':
+      $id=filter_var($b['id']??null,FILTER_VALIDATE_INT);
+      if($id===false || $id<1) return ['Ongeldig onderhoudsverzoek',400];
+      $found=false;
+      foreach($S['meld'] as &$m){
+        if(($m['id']??null)===$id && ($m['type']??'defect')=='maintenance' && empty($m['done'])){
+          $m['done']=1;
+          $found=true;
+          break;
+        }
+      }
+      unset($m);
+      if(!$found) return ['Onderhoudsverzoek niet gevonden',404];
+      break;
     case 'hok':
       $w=trim($b['w']??''); $m=trim($b['m']??''); if($w===''||$m==='') return ['Vul wie en welk middel in',400];
       $S['hok'][]=['w'=>substr($w,0,40),'m'=>substr($m,0,40),'a'=>($b['a']??'')=='uit'?'uit':'terug','t'=>date('H:i')];
