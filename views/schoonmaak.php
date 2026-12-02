@@ -5,7 +5,7 @@ $weeklyUsage=weekly_usage_last_30_days();
 $pressureAlerts=[];
 foreach(['douche'=>'Douches','wc'=>'Toiletten'] as $id=>$title){
   $capacity=capacity($id);
-  $occupied=count($S['in'][$id] ?? []);
+  $occupied=count(facility_occupants($id));
   if($capacity>0 && $occupied/$capacity>=0.8 && empty($S['usage_alerts'][$id])){
     $pressureAlerts[$id]=['title'=>$title,'capacity'=>$capacity,'occupied'=>$occupied];
   }

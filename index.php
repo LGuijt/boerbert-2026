@@ -2,10 +2,13 @@
 require __DIR__.'/lib.php';
 require __DIR__.'/auth.php';
 auth_start();
+$_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
 state_open();
 $user  = auth_user();                       //* info: null | ['role','id','name','must_change']
 $role  = $user['role'] ?? '';               //* info: '' | 'guest' | 'staff' | 'admin'
 $ACTOR = $role=='guest' ? 'pas '.$user['id'] : ''; //* info: wordt in act() gebruikt (rate limit + wie meldde het)
+$GUEST_PASS_ID = $role=='guest' ? (string)$user['id'] : '';
+$csrfToken = $_SESSION['csrf_token'];
 
 function go($v=''){ header('Location: index.php'.($v ? "?v=$v" : '')); exit; }
 
@@ -24,6 +27,14 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
 
   //* info: 2. ingelogd
   if($x=='logout'){ auth_logout(); go(); }
+
+  if(in_array($x,['facility_checkin','facility_checkout','occupancy_clear'],true)){
+    $provided=(string)($_POST['csrf_token']??'');
+    if(!hash_equals($_SESSION['csrf_token'],$provided)){
+      $_SESSION['flash']='De sessie is verlopen. Probeer het opnieuw.';
+      go($role=='guest' ? '' : 'b');
+    }
+  }
 
   if($user['must_change']){ // tijdelijk wachtwoord: eerst een eigen wachtwoord kiezen
     if($x=='changepw'){
@@ -80,6 +91,9 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
     'report'  => ['key'=>$p1,'kind'=>$p2 ?: 'defect'],
     'open'    => ['f'=>$p1,'on'=>$p2=='on'],
     'cleaned' => ['f'=>$p1],
+    'facility_checkin' => ['f'=>$p1],
+    'facility_checkout' => ['f'=>$p1],
+    'occupancy_clear' => ['f'=>$p1,'uid'=>$p2],
     'pressure_dismiss' => ['f'=>$p1],
     'maintenance_done' => ['id'=>$p1],
     'pool_schedule' => ['date'=>$poolDate ?: '', 'open'=>$_POST['pool_open'] ?? '', 'close'=>$_POST['pool_close'] ?? ''],
@@ -99,6 +113,9 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
       elseif($a=='maintenance_done') $_SESSION['flash']='Het onderhoudsverzoek is afgehandeld.';
       elseif($a=='pool_schedule') $_SESSION['flash']='De aangepaste zwemtijden zijn opgeslagen.';
       elseif($a=='pool_schedule_clear') $_SESSION['flash']='De aangepaste zwemtijden zijn verwijderd.';
+      elseif($a=='facility_checkin') $_SESSION['flash']='U bent ingecheckt. Vergeet niet uit te checken wanneer u klaar bent.';
+      elseif($a=='facility_checkout') $_SESSION['flash']='U bent uitgecheckt. Bedankt!';
+      elseif($a=='occupancy_clear') $_SESSION['flash']='De bezetting is gewist.';
     }
   }
   $destination = 'b';
@@ -134,7 +151,7 @@ window.setInterval(function(){
 },10000);
 </script>
 <?php endif ?>
-<?php if($user && !$mustChange && $view=='g' && !$melden): ?><meta http-equiv="refresh" content="10"><?php endif ?>
+<!-- <?php if($user && !$mustChange && $view=='g' && !$melden): ?><meta http-equiv="refresh" content="10"><?php endif ?> -->
 <title>Boerencamping – Faciliteiten</title>
 <link rel="stylesheet" href="style.css?v=<?=filemtime(__DIR__.'/style.css')?>">
 </head><body>
