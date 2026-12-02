@@ -77,9 +77,11 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
   $b = match($a){
     'scan'    => ['f'=>$p1,'dir'=>$p2,'card'=>$_POST['card'] ?? ''],
     'defect'  => ['key'=>$p1,'on'=>$p2=='on'],
-    'report'  => ['key'=>$p1],
+    'report'  => ['key'=>$p1,'kind'=>$p2 ?: 'defect'],
     'open'    => ['f'=>$p1,'on'=>$p2=='on'],
     'cleaned' => ['f'=>$p1],
+    'pressure_dismiss' => ['f'=>$p1],
+    'maintenance_done' => ['id'=>$p1],
     'pool_schedule' => ['date'=>$poolDate ?: '', 'open'=>$_POST['pool_open'] ?? '', 'close'=>$_POST['pool_close'] ?? ''],
     'pool_schedule_clear' => ['date'=>$poolDate ?: ''],
     // hok:uit / hok:terug lezen de invulvelden; hok:terug:<b64> komt van de knop bij een openstaand item
@@ -91,7 +93,10 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
     if($err) $_SESSION['flash']=$err[0];
     else {
       save();
-      if($a=='report') $_SESSION['flash']='Bedankt! Het personeel is gewaarschuwd.';
+      if($a=='report') $_SESSION['flash']=$p2=='maintenance'
+        ? 'Uw onderhoudsverzoek is naar het personeel gestuurd.'
+        : 'Bedankt! Het personeel is gewaarschuwd.';
+      elseif($a=='maintenance_done') $_SESSION['flash']='Het onderhoudsverzoek is afgehandeld.';
       elseif($a=='pool_schedule') $_SESSION['flash']='De aangepaste zwemtijden zijn opgeslagen.';
       elseif($a=='pool_schedule_clear') $_SESSION['flash']='De aangepaste zwemtijden zijn verwijderd.';
     }
@@ -122,6 +127,13 @@ $dag  = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag
 ?><!doctype html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<?php if($view=='g' && !$melden): ?>
+<script>
+window.setInterval(function(){
+  if(!document.querySelector('.facility-usage[open]')) window.location.reload();
+},10000);
+</script>
+<?php endif ?>
 <?php if($user && !$mustChange && $view=='g' && !$melden): ?><meta http-equiv="refresh" content="10"><?php endif ?>
 <title>Boerencamping – Faciliteiten</title>
 <link rel="stylesheet" href="style.css?v=<?=filemtime(__DIR__.'/style.css')?>">
