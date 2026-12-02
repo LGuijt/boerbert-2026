@@ -597,6 +597,28 @@ h2 {
   background: var(--g);
   color: var(--on);
 }
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.occupancy-note {
+  margin: 0 0 12px;
+}
+.occupancy-action {
+  margin-top: 8px;
+}
+.occupancy-action .btn {
+  width: 100%;
+  min-height: 42px;
+}
+.occupancy-admin__title {
+  margin: 14px 0 4px;
+  font: 600 0.9rem system-ui;
+}
+.occupancy-admin__row {
+  align-items: flex-start;
+  font: 0.85rem system-ui;
+}
 .alert {
   background: var(--bad);
   color: var(--on);
