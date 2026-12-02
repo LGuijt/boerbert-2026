@@ -1,4 +1,5 @@
 <?php
+//dit is een comment
 require __DIR__.'/lib.php';
 require __DIR__.'/auth.php';
 auth_start();
