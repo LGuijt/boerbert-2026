@@ -82,6 +82,8 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
     'cleaned' => ['f'=>$p1],
     'pressure_dismiss' => ['f'=>$p1],
     'maintenance_done' => ['id'=>$p1],
+    'stal_schedule' => ['open'=>$_POST['stal_open'] ?? null, 'close'=>$_POST['stal_close'] ?? null],
+    'stal_limit' => ['limit'=>$_POST['stal_limit'] ?? null],
     'pool_schedule' => ['date'=>$poolDate ?: '', 'open'=>$_POST['pool_open'] ?? '', 'close'=>$_POST['pool_close'] ?? ''],
     'pool_schedule_clear' => ['date'=>$poolDate ?: ''],
     // hok:uit / hok:terug lezen de invulvelden; hok:terug:<b64> komt van de knop bij een openstaand item
@@ -97,6 +99,8 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
         ? 'Uw onderhoudsverzoek is naar het personeel gestuurd.'
         : 'Bedankt! Het personeel is gewaarschuwd.';
       elseif($a=='maintenance_done') $_SESSION['flash']='Het onderhoudsverzoek is afgehandeld.';
+      elseif($a=='stal_schedule') $_SESSION['flash']='De openingstijden van de Melkstal zijn opgeslagen.';
+      elseif($a=='stal_limit') $_SESSION['flash']='De maximale capaciteit van de Melkstal is opgeslagen.';
       elseif($a=='pool_schedule') $_SESSION['flash']='De aangepaste zwemtijden zijn opgeslagen.';
       elseif($a=='pool_schedule_clear') $_SESSION['flash']='De aangepaste zwemtijden zijn verwijderd.';
     }

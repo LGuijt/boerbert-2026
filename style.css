@@ -289,6 +289,58 @@ h2 {
 .pool-schedule .alert {
   margin: 0;
 }
+.stal-schedule {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  font: 0.9rem system-ui;
+}
+.stal-schedule-panel > summary {
+  cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.stal-schedule-panel {
+  margin-top: 12px;
+}
+.stal-schedule-panel[open] > summary {
+  margin-bottom: 12px;
+}
+.stal-limit {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(100px, 150px) auto;
+  align-items: end;
+  gap: 8px;
+  margin: 14px 0;
+  font: 0.9rem system-ui;
+}
+.stal-limit label {
+  font-weight: 600;
+}
+.stal-schedule__row {
+  display: grid;
+  grid-template-columns: minmax(75px, 0.7fr) repeat(2, minmax(110px, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.stal-schedule__row label {
+  display: grid;
+  gap: 5px;
+}
+@media (max-width: 480px) {
+  .stal-schedule__row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stal-schedule__row strong {
+    grid-column: 1 / -1;
+  }
+  .stal-limit {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stal-limit label {
+    grid-column: 1 / -1;
+  }
+}
 .pool-clock {
   position: relative;
   width: 200px;

@@ -16,7 +16,7 @@ const FACILITIES = [
   'douche'  => ['n'=>'Douches',                 'i'=>'🚿', 'u'=>'d'],
   'wc'      => ['n'=>'Toiletten',               'i'=>'🚻', 'u'=>'w'],
   'inv'     => ['n'=>'Invalidetoilet',          'i'=>'♿', 'cap'=>1, 'always'=>1],
-  'stal'    => ['n'=>'Melkstal (max 8 tegelijk)','i'=>'🐄', 'cap'=>8, 'man'=>1],
+  'stal'    => ['n'=>'Melkstal','i'=>'🐄', 'cap'=>8, 'man'=>1],
   'zwem'    => ['n'=>'Buitenzwembad',           'i'=>'🏊', 'sun'=>1],
   'kantine' => ['n'=>'Kantine (oude melkstal)', 'i'=>'🍺', 'man'=>1],
 ];
@@ -95,8 +95,29 @@ function unit($k){ return (preg_match('/^([dwm])(\d+)$/',$k,$x) && $x[2]<UNITS[$
 function valid_key($k){ return unit($k) || (isset(FACILITIES[$k]) && !isset(FACILITIES[$k]['u'])); }
 function label($k){ $u=unit($k); return $u ? UNITS[$u[0]]['name'].' '.($u[1]+1) : (isset(FACILITIES[$k]) ? short_name($k) : $k); }
 function working($g){ global $S; return array_sum($S['u'][$g]); }
-function capacity($id){ $f=FACILITIES[$id]; return isset($f['u']) ? working($f['u']) : ($f['cap'] ?? 0); }
-function is_closed($id){ global $S; return !empty(FACILITIES[$id]['man']) && empty($S['open'][$id]); }
+function capacity($id){
+  global $S;
+  $f=FACILITIES[$id];
+  if(isset($f['u'])) return working($f['u']);
+  if($id=='stal' && is_int($S['stal_limit'] ?? null) && $S['stal_limit']>0) return $S['stal_limit'];
+  return $f['cap'] ?? 0;
+}
+function facility_title($id){
+  return FACILITIES[$id]['n'].($id=='stal' ? ' (max '.capacity($id).' tegelijk)' : '');
+}
+function stal_schedule_open_now(){
+  global $S;
+  if(!isset($S['stal_schedule']) || !is_array($S['stal_schedule'])) return true;
+  $hours=$S['stal_schedule'][(int)date('N')] ?? null;
+  if(!is_array($hours) || !isset($hours['open'],$hours['close'])) return false;
+  $now=date('H:i');
+  return $now >= $hours['open'] && $now < $hours['close'];
+}
+function is_closed($id){
+  global $S;
+  if($id=='stal' && isset($S['stal_schedule']) && !stal_schedule_open_now()) return true;
+  return !empty(FACILITIES[$id]['man']) && empty($S['open'][$id]);
+}
 function pressure_spike($id){
   global $S;
   if(!in_array($id,['douche','wc'],true)) return false;
@@ -167,7 +188,7 @@ function status($id){
   if(!empty($S['def'][$id]))        return ['Defect','bad','Het personeel is op de hoogte gesteld'];
   if(isset($f['u']) && !$c)         return ['Defect','bad','Alles defect – het personeel is op de hoogte gesteld'];
   if(!empty($f['sun']) && !$poolOpen) return ['Gesloten','off',$poolScheduleChanged ? 'Buiten aangepaste zwemtijden – zwembad leeg' : (time() < $sunriseTime ? 'Zon nog niet op – zwembad leeg' : 'Zon onder – zwembad leeg')];
-  if(is_closed($id))                return ['Gesloten','off',''];
+  if(is_closed($id))                return ['Gesloten','off',$id=='stal' && isset($S['stal_schedule']) && !stal_schedule_open_now() ? 'Buiten openingstijden' : ''];
   if($c && $o>=$c)                  return ['Vol','warn',"$o van $c bezet"];
   if($c)                            return ['Beschikbaar','ok',"$o van $c bezet"];
   return ['Open','ok',"$o aanwezig".(!empty($f['sun']) ? ' (geen limiet)' : '')];
@@ -207,6 +228,33 @@ function act($a,$b,$who){
        !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$close) ||
        $open >= $close) return ['Vul geldige tijden in; de openingstijd moet voor de sluitingstijd liggen',400];
     $S['pool_schedule'][$date] = ['open'=>$open,'close'=>$close];
+    return null;
+  }
+
+  if($a=='stal_schedule'){
+    if(!$admin) return $no;
+    if(!is_array($b['open'] ?? null) || !is_array($b['close'] ?? null)) return ['Vul voor elke dag een geldige openingstijd en sluitingstijd in',400];
+    $schedule=[];
+    for($day=1;$day<=7;$day++){
+      $open=$b['open'][$day] ?? ''; $close=$b['close'][$day] ?? '';
+      if($open==='' && $close===''){ $schedule[$day]=null; continue; }
+      if(!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',(string)$open) ||
+         !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',(string)$close) ||
+         $open >= $close) return ['Vul geldige tijden in; de openingstijd moet voor de sluitingstijd liggen. Laat beide tijden leeg voor een gesloten dag.',400];
+      $schedule[$day]=['open'=>$open,'close'=>$close];
+    }
+    $S['stal_schedule']=$schedule;
+    return null;
+  }
+
+  if($a=='stal_limit'){
+    if(!$admin) return $no;
+    $raw=$b['limit'] ?? null;
+    if((!is_string($raw) && !is_int($raw)) || !preg_match('/^[1-9]\d*$/',(string)$raw) ||
+       ($limit=filter_var($raw,FILTER_VALIDATE_INT))===false){
+      return ['Vul een geldig maximum van minimaal 1 persoon in',400];
+    }
+    $S['stal_limit']=$limit;
     return null;
   }
 

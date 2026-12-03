@@ -1,0 +1,8 @@
+{
+    "bert": {
+        "name": "Bert",
+        "role": "admin",
+        "hash": "$2y$12$mmVgjzQSHJTKwnF\/LfMbJOKUNCQzUjMl8TakChanPE9t3\/KpG4OKS",
+        "must_change": false
+    }
+}
