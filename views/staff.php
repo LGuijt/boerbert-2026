@@ -5,7 +5,6 @@
 <!--//* info: displayt defectmeldingen -->
 <?php include __DIR__.'/meldingen.php' ?>
 
-
 <!--//* info: loop voor bijna alle facilities-->
 <div class="grid" style="margin-top:12px">
 <?php foreach(FACILITIES as $id=>$f): $cap=capacity($id); ?>
@@ -55,4 +54,7 @@
 <?php include __DIR__.'/schoonmaak.php' ?>
 <?php include __DIR__.'/hok.php' ?>
 </div>
+
+<?php include __DIR__.'/analytics.php' ?>
+
 </form>

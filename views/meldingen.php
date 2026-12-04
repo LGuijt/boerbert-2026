@@ -14,9 +14,9 @@
           <?php endif ?>
         </span>
         <?php if(($m['type']??'defect')=='maintenance'): ?>
-          <button class="btn" name="x" value="maintenance_done:<?=h($m['id']??'')?>">Afgehandeld</button>
+          <button class="btn secondary" name="x" value="maintenance_done:<?=h($m['id']??'')?>">Afgehandeld</button>
         <?php else: ?>
-          <button class="btn" name="x" value="defect:<?=h($m['k'])?>:off">Opgelost</button>
+          <button class="btn secondary" name="x" value="defect:<?=h($m['k'])?>:off">Opgelost</button>
         <?php endif ?>
       </div>
     <?php endforeach ?>

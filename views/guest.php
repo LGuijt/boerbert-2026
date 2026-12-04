@@ -74,7 +74,7 @@
       </form>
     <?php endif ?>
     <?php if(isset($f['u'])): units($f['u'],'guest');
-    else: ?><a class="btn d" href="?melden=<?=$id?>">Probleem melden</a><?php endif ?>
+    else: ?><a class="btn action" href="?melden=<?=$id?>">Probleem melden</a><?php endif ?>
     <?php $chartFacilityName=short_name($id); $chartData=$weeklyUsage[$id]; include __DIR__.'/usage_chart.php'; ?>
   </div>
 <?php endforeach ?>

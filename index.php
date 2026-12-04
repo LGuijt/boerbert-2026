@@ -175,11 +175,6 @@ $poolEditTimes = $S['pool_schedule'][$poolEditDate] ?? pool_solar_times($poolEdi
 $poolEditIsScheduled = isset($S['pool_schedule'][$poolEditDate]);
 $open = array_filter($S['meld'], fn($m) => !$m['done']);
 $dag = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'][date('w')];
-<?php if($view=='g' && !$melden): ?>
-
-<?php //if($user && !$mustChange): ?>
-
-<?php endif ?>
 ?>
 
 <!doctype html>

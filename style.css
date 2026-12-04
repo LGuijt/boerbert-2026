@@ -175,10 +175,11 @@ h2 {
 .analytics-notice {
   margin: 0 0 12px;
   padding: 10px 12px;
-  border-left: 4px solid var(--warn);
-  border-radius: 6px;
-  background: var(--card);
-  color: var(--mut);
+  border: 2px solid var(--busy-border);
+  border-left: 4px solid var(--busy-border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--busy-text);
   font: 0.9rem system-ui;
 }
 .analytics-title {
@@ -191,7 +192,7 @@ h2 {
   flex: 0 0 30px;
   width: 30px;
   height: 30px;
-  background-color: var(--ink);
+  background-color: var(--busy-text);
   -webkit-mask: url("assets/finance_mode_100dp_000000_FILL0_wght400_GRAD0_opsz48.png") center / contain no-repeat;
   mask: url("assets/finance_mode_100dp_000000_FILL0_wght400_GRAD0_opsz48.png") center / contain no-repeat;
 }
@@ -225,7 +226,7 @@ h2 {
   width: 100%;
   min-height: 2px;
   border-radius: 4px 4px 0 0;
-  background: var(--g);
+  background: var(--available-border);
 }
 .analytics-hourly__axis {
   display: grid;
@@ -260,7 +261,7 @@ h2 {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--g);
+  background: var(--available-border);
 }
 .analytics-bars__row strong {
   text-align: right;
@@ -272,7 +273,7 @@ h2 {
   font: 0.88rem system-ui;
 }
 .analytics-highlight strong {
-  color: var(--ink);
+  color: var(--text-primary);
 }
 .grid {
   display: grid;
@@ -615,11 +616,11 @@ h2 {
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--bg);
+  background: var(--bg-page);
 }
 .facility-usage__note {
   margin: 0 0 10px;
-  color: var(--ink);
+  color: var(--text-primary);
   font: 0.82rem/1.4 system-ui;
 }
 .facility-usage__rows {
@@ -635,7 +636,7 @@ h2 {
 }
 .facility-usage__day {
   align-self: center;
-  color: var(--ink);
+  color: var(--text-primary);
 }
 .facility-usage__bars {
   display: grid;
@@ -643,19 +644,19 @@ h2 {
   align-items: end;
   gap: 2px;
   height: 44px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--text-primary);
 }
 .facility-usage__bar {
   display: block;
   min-height: 2px;
   border-radius: 2px 2px 0 0;
-  background: var(--g);
+  background: var(--available-border);
 }
 .facility-usage__axis {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   margin: 4px 0 0 3.85rem;
-  color: var(--ink);
+  color: var(--text-primary);
   font: 0.65rem system-ui;
 }
 .facility-usage__axis span {
@@ -664,11 +665,11 @@ h2 {
 .pressure-alert {
   margin: 18px 0;
   padding: 12px;
-  border: 2px solid var(--warn);
+  border: 2px solid var(--action-border);
   border-left-width: 6px;
   border-radius: 12px;
-  background: var(--card);
-  color: var(--ink);
+  background: var(--action-bg);
+  color: var(--action-text);
   font: 0.92rem system-ui;
 }
 .pressure-alert h2 {
@@ -676,7 +677,7 @@ h2 {
 }
 .pressure-alert p {
   margin: 8px 0;
-  color: var(--ink);
+  color: var(--action-text);
 }
 .pressure-alert__item {
   padding-top: 6px;
@@ -703,7 +704,7 @@ h2 {
 .bar i {
   display: block;
   height: 100%;
-  background: var(--g);
+  background: var(--available-bg);
 }
 
 .pill {
@@ -711,16 +712,16 @@ h2 {
   padding: 2px 10px;
   border-radius: 99px;
   font: 0.8rem system-ui;
-  color: var(--on);
+  color: var(--available-bg);
 }
 .ok {
-  background: var(--ok);
+  background: var(--available-border);
 }
 .warn {
-  background: var(--warn);
+  background: var(--action-border);
 }
 .bad {
-  background: var(--bad);
+  background: var(--error-border);
 }
 .off {
   background: var(--mut);

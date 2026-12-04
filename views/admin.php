@@ -6,7 +6,6 @@
 <!--//* info: displayt defectmeldingen -->
 <?php include __DIR__.'/meldingen.php' ?>
 
-<?php include __DIR__.'/analytics.php' ?>
 
 <!--//* info: zodat bert de poortjes kan testen zonder pas -->
 
@@ -89,4 +88,6 @@
 <?php include __DIR__.'/schoonmaak.php' ?>
 <?php include __DIR__.'/hok.php' ?>
 </div>
+<?php include __DIR__.'/analytics.php' ?>
+
 </form>
