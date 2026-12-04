@@ -1,7 +1,11 @@
-<!--//* info: card voor het melden van defecten-->
+<!--//* info: keuze uit onderhoudsverzoek of defectmelding-->
 
 <div class="card">
-  <h3><img src="assets/icons/warning2.png" alt=""> Melden dat <?=h(label($melden))?> niet werkt?</h3>
-  <div class="mut">Het personeel krijgt hier direct bericht van.</div>
-  <form method="post"><button class="btn action" name="x" value="report:<?=h($melden)?>">Ja, melden</button> <button class="btn secondary" href="index.php">Annuleren</button></form>
+  <h3><img src="assets/icons/warning2.png" alt=""> Probleem melden: <?=h(label($melden))?></h3>
+  <p id="report-help">Kies wat er aan de hand is.</p>
+  <form method="post" aria-describedby="report-help">
+    <button class="btn" name="x" value="report:<?=h($melden)?>:maintenance">Verzoek onderhoud</button>
+    <button class="btn d" name="x" value="report:<?=h($melden)?>:defect">Defect melden</button>
+    <a class="btn" href="index.php">Annuleren</a>
+  </form>
 </div>

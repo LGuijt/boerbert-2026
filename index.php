@@ -2,10 +2,14 @@
 require __DIR__ . '/lib.php';
 require __DIR__ . '/auth.php';
 auth_start();
+$_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
 state_open();
 $user = auth_user();                       //* info: null | ['role','id','name','must_change']
 $role = $user['role'] ?? '';               //* info: '' | 'guest' | 'staff' | 'admin'
 $ACTOR = $role == 'guest' ? 'pas ' . $user['id'] : ''; //* info: wordt in act() gebruikt (rate limit + wie meldde het)
+
+$GUEST_PASS_ID = $role=='guest' ? (string)$user['id'] : '';
+$csrfToken = $_SESSION['csrf_token'];
 
 function go($v = '')
 {
@@ -35,8 +39,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     go();
   }
 
-  if ($user['must_change']) { // tijdelijk wachtwoord: eerst een eigen wachtwoord kiezen
-    if ($x == 'changepw') {
+  if(in_array($x,['facility_checkin','facility_checkout','occupancy_clear'],true)){
+    $provided=(string)($_POST['csrf_token']??'');
+    if(!hash_equals($_SESSION['csrf_token'],$provided)){
+      $_SESSION['flash']='De sessie is verlopen. Probeer het opnieuw.';
+      go($role=='guest' ? '' : 'b');
+    }
+  }
+
+  if($user['must_change']){ // tijdelijk wachtwoord: eerst een eigen wachtwoord kiezen
+    if($x=='changepw'){
       $e = change_password($user['id'], $_POST['new'] ?? '', $_POST['new2'] ?? '');
       $_SESSION['flash'] = $e ?: 'Wachtwoord gewijzigd. Welkom!';
     }
@@ -96,18 +108,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
     go('b&pool_date=' . rawurlencode($poolDate));
   }
-
-  if (isset($_POST['card']))
-    $_SESSION['card'] = $_POST['card'];
-  $hokKnop = $p2 !== '' ? (array) json_decode(base64_decode($p2), true) : null; // [wie, middel] van een Teruggebracht-knop
-  $b = match ($a) {
-    'scan' => ['f' => $p1, 'dir' => $p2, 'card' => $_POST['card'] ?? ''],
-    'defect' => ['key' => $p1, 'on' => $p2 == 'on'],
-    'report' => ['key' => $p1],
-    'open' => ['f' => $p1, 'on' => $p2 == 'on'],
-    'cleaned' => ['f' => $p1],
-    'pool_schedule' => ['date' => $poolDate ?: '', 'open' => $_POST['pool_open'] ?? '', 'close' => $_POST['pool_close'] ?? ''],
-    'pool_schedule_clear' => ['date' => $poolDate ?: ''],
+  
+  if(isset($_POST['card'])) $_SESSION['card']=$_POST['card'];
+  $hokKnop = $p2!=='' ? (array) json_decode(base64_decode($p2),true) : null; // [wie, middel] van een Teruggebracht-knop
+  $b = match($a){
+    'scan'    => ['f'=>$p1,'dir'=>$p2,'card'=>$_POST['card'] ?? ''],
+    'defect'  => ['key'=>$p1,'on'=>$p2=='on'],
+    'report'  => ['key'=>$p1,'kind'=>$p2 ?: 'defect'],
+    'open'    => ['f'=>$p1,'on'=>$p2=='on'],
+    'cleaned' => ['f'=>$p1],
+    'facility_checkin' => ['f'=>$p1],
+    'facility_checkout' => ['f'=>$p1],
+    'occupancy_clear' => ['f'=>$p1,'uid'=>$p2],
+    'pressure_dismiss' => ['f'=>$p1],
+    'maintenance_done' => ['id'=>$p1],
+    'pool_schedule' => ['date'=>$poolDate ?: '', 'open'=>$_POST['pool_open'] ?? '', 'close'=>$_POST['pool_close'] ?? ''],
+    'pool_schedule_clear' => ['date'=>$poolDate ?: ''],
     // hok:uit / hok:terug lezen de invulvelden; hok:terug:<b64> komt van de knop bij een openstaand item
     'hok' => ['a' => $p1, 'w' => $hokKnop[0] ?? $_POST['hw'] ?? '', 'm' => $hokKnop[1] ?? $_POST['hm'] ?? ''],
     default => null,
@@ -118,12 +134,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
       $_SESSION['flash'] = $err[0];
     else {
       save();
-      if ($a == 'report')
-        $_SESSION['flash'] = 'Bedankt! Het personeel is gewaarschuwd.';
-      elseif ($a == 'pool_schedule')
-        $_SESSION['flash'] = 'De aangepaste zwemtijden zijn opgeslagen.';
-      elseif ($a == 'pool_schedule_clear')
-        $_SESSION['flash'] = 'De aangepaste zwemtijden zijn verwijderd.';
+      if($a=='report') $_SESSION['flash']=$p2=='maintenance'
+        ? 'Uw onderhoudsverzoek is naar het personeel gestuurd.'
+        : 'Bedankt! Het personeel is gewaarschuwd.';
+      elseif($a=='maintenance_done') $_SESSION['flash']='Het onderhoudsverzoek is afgehandeld.';
+      elseif($a=='pool_schedule') $_SESSION['flash']='De aangepaste zwemtijden zijn opgeslagen.';
+      elseif($a=='pool_schedule_clear') $_SESSION['flash']='De aangepaste zwemtijden zijn verwijderd.';
+      elseif($a=='facility_checkin') $_SESSION['flash']='U bent ingecheckt. Vergeet niet uit te checken wanneer u klaar bent.';
+      elseif($a=='facility_checkout') $_SESSION['flash']='U bent uitgecheckt. Bedankt!';
+      elseif($a=='occupancy_clear') $_SESSION['flash']='De bezetting is gewist.';
     }
   }
   $destination = 'b';
@@ -156,6 +175,11 @@ $poolEditTimes = $S['pool_schedule'][$poolEditDate] ?? pool_solar_times($poolEdi
 $poolEditIsScheduled = isset($S['pool_schedule'][$poolEditDate]);
 $open = array_filter($S['meld'], fn($m) => !$m['done']);
 $dag = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'][date('w')];
+<?php if($view=='g' && !$melden): ?>
+
+<?php //if($user && !$mustChange): ?>
+
+<?php endif ?>
 ?>
 
 <!doctype html>
@@ -164,9 +188,15 @@ $dag = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zat
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <?php if ($user && !$mustChange && $view == 'g' && !$melden): ?>
-    <meta http-equiv="refresh" content="10"><?php endif ?>
-  <title>De Groene Weide</title>
+  <?php if($view=='g' && !$melden): ?>
+<script>
+window.setInterval(function(){
+  if(!document.querySelector('.facility-usage[open]')) window.location.reload();
+},10000);
+</script>
+<?php endif ?>
+<!-- <?php if($user && !$mustChange && $view=='g' && !$melden): ?><meta http-equiv="refresh" content="10"><?php endif ?> -->
+<title>Boerencamping – Faciliteiten</title>
   <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
 </head>
 

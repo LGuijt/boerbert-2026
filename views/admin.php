@@ -1,9 +1,12 @@
 <!-- //* info: admin pagina specifiek voor Bestie Bert -->
 <form method="post">
+<input type="hidden" name="csrf_token" value="<?=h($csrfToken)?>">
 <button name="x" value="noop" hidden></button>
 
 <!--//* info: displayt defectmeldingen -->
 <?php include __DIR__.'/meldingen.php' ?>
+
+<?php include __DIR__.'/analytics.php' ?>
 
 <!--//* info: zodat bert de poortjes kan testen zonder pas -->
 
@@ -16,10 +19,12 @@
 
 <!--//* info: loop voor bijna alle facilities-->
 <div class="grid" style="margin-top:12px">
+
+
 <?php foreach(FACILITIES as $id=>$f): $cap=capacity($id); ?>
   <div class="card">
     <h3><?=icon($f['i'])?> <?=h($f['n'])?></h3>
-    <div class="mut">Nu: <?=count($S['in'][$id] ?? [])?><?=$cap ? " / $cap" : ''?></div>
+    <div class="mut">Nu: <?=count(facility_occupants($id))?><?=$cap ? " / $cap" : ''?></div>
     <div style="display:flex; align-items:center;">
     <button class="btn primary" name="x" value="scan:<?=$id?>:in">Pas in</button>
     <button class="btn secondary" name="x" value="scan:<?=$id?>:out">Pas uit</button>
@@ -27,12 +32,33 @@
     <?php if(!empty($f['man'])): ?><button class="btn action" name="x" value="open:<?=$id?>:<?=is_closed($id)?'on':'off'?>"><?=is_closed($id)?'Openen':'Sluiten'?></button><?php endif ?>
     <?php if(isset($f['u'])): units($f['u'],'admin');
     else: ?><button class="btn error" name="x" value="defect:<?=$id?>:<?=empty($S['def'][$id])?'on':'off'?>"><?=empty($S['def'][$id])?'Defect melden':'Defect opheffen'?></button><?php endif ?>
+    <h4 class="occupancy-admin__title">Bezetting</h4>
+    <?php $currentOccupants=facility_occupants($id); ?>
+    <?php if(!$currentOccupants): ?><div class="mut">Niemand ingecheckt.</div>
+    <?php else: foreach($currentOccupants as $uid): $since=occupant_since($id,$uid); $source=isset($S['web_in'][$id][$uid])?'website':'RFID'; ?>
+      <div class="row occupancy-admin__row">
+        <span><?=h(occupant_label($uid))?> · <?=$source?><?=$since ? ' sinds '.h(date($since<strtotime('today')?'d-m H:i':'H:i',$since)) : ''?></span>
+        <button class="btn d" name="x" value="occupancy_clear:<?=$id?>:<?=h($uid)?>" data-confirm="Bezetting van <?=h(occupant_label($uid))?> wissen? Controleer eerst dat de faciliteit leeg is." data-confirm-label="Bezetting wissen">Wissen</button>
+      </div>
+    <?php endforeach; endif ?>
   </div>
 <?php endforeach ?>
   <?php unit_card('<img src="assets/icons/laundry.png" alt=""> Wasmachines','m','admin') ?>
 </div>
 
 <div class="card-grid">
+<?php $recentOccupancyClears=array_reverse(array_slice($S['occupancy_log']??[],-10)); if($recentOccupancyClears): ?>
+<details class="facility-usage">
+  <summary>Recent gewiste bezettingen</summary>
+  <div class="facility-usage__content">
+    <?php foreach($recentOccupancyClears as $clear): ?>
+      <div class="row"><span><?=h($clear['label']??('Pas …'.substr((string)($clear['uid']??''),-4)))?> · <?=h(short_name($clear['f']??''))?></span>
+        <span class="mut"><?=h($clear['at']??'')?> · <?=h($clear['by']??'beheer')?></span></div>
+    <?php endforeach ?>
+  </div>
+</details>
+<?php endif ?>
+  
 <div class="card">
   <div class="card-kop">
     <h3>Zwembad</h3>

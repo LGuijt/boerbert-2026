@@ -1,8 +1,12 @@
 <!--//* info: pagina voor de gasten -->
 
+<?php $weeklyUsage=weekly_usage_last_30_days(); ?>
+
+<p class="mut occupancy-note">Geef aan wanneer u een faciliteit gebruikt en check uit wanneer u klaar bent. De bezetting is door gasten gemeld en website-check-ins vervallen automatisch na vier uur.</p>
+
 <div class="grid">
 <?php foreach(FACILITIES as $id=>$f):
-  [$tekst,$kleur,$sub] = status($id); $o=count($S['in'][$id] ?? []); $cap=capacity($id); ?>
+  [$tekst,$kleur,$sub] = status($id); $o=count(facility_occupants($id)); $cap=capacity($id); ?>
   <div class="card">
     <h3><?=icon($f['i'])?> <?=h($f['n'])?></h3>
     <span class="pill <?=$kleur?>"><?=$tekst?></span>
@@ -58,10 +62,22 @@
     <div class="mut"><?=h($sub)?>
       <?php if(isset($f['u']) && working($f['u'])<count($S['u'][$f['u']])): ?> · <?=working($f['u'])?> van <?=count($S['u'][$f['u']])?> werken<?php endif ?>
       <?=!empty($f['always']) ? ' · altijd open' : ''?></div>
+    <?php if($role=='guest'):
+      $guestPass=pass_get($user['id']); $guestUid=strtoupper((string)($guestPass['uid'] ?? ''));
+      $guestIsIn=$guestUid!=='' && in_array($guestUid,facility_occupants($id),true);
+      $checkinError=facility_checkin_error($id); ?>
+      <form method="post" class="occupancy-action">
+        <input type="hidden" name="csrf_token" value="<?=h($csrfToken)?>">
+        <button class="btn <?=$guestIsIn?'d':'p'?>" name="x" value="<?=$guestIsIn?'facility_checkout':'facility_checkin'?>:<?=$id?>" <?=$guestIsIn || !$checkinError ? '' : 'disabled'?>>
+          <?=$guestIsIn ? 'Uitchecken' : 'Inchecken'?>
+        </button>
+      </form>
+    <?php endif ?>
     <?php if(isset($f['u'])): units($f['u'],'guest');
-    elseif(empty($S['def'][$id])): ?><a class="btn action mini" href="?melden=<?=$id?>"><img src="assets/icons/warning2.png" alt=""> Werkt niet? Meld het</a><?php endif ?>
+    else: ?><a class="btn d" href="?melden=<?=$id?>">Probleem melden</a><?php endif ?>
+    <?php $chartFacilityName=short_name($id); $chartData=$weeklyUsage[$id]; include __DIR__.'/usage_chart.php'; ?>
   </div>
 <?php endforeach ?>
 
-  <?php unit_card('🧺 Wasruimte','m','guest') ?>
+  <?php unit_card('🧺 Wasruimte','m','guest',$weeklyUsage['wasruimte'],'Wasruimte') ?>
 </div>
