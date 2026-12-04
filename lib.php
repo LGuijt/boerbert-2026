@@ -14,12 +14,12 @@ require_once __DIR__.'/auth_store.php'; //* info: voor pass_by_uid() in de scan-
 //* info: cap = max tegelijk (0/leeg = geen limiet) | u = groep losse units, cap = aantal werkende units
 //* info: man = Bert kan open/dicht zetten | sun = dicht na zonsondergang | always = altijd open
 const FACILITIES = [
-  'douche'  => ['n'=>'Douches',                 'i'=>'🚿', 'u'=>'d'],
-  'wc'      => ['n'=>'Toiletten',               'i'=>'🚻', 'u'=>'w'],
-  'inv'     => ['n'=>'Invalidetoilet',          'i'=>'♿', 'cap'=>1, 'always'=>1],
-  'stal'    => ['n'=>'Melkstal (max 8 tegelijk)','i'=>'🐄', 'cap'=>8, 'man'=>1],
-  'zwem'    => ['n'=>'Buitenzwembad',           'i'=>'🏊', 'sun'=>1],
-  'kantine' => ['n'=>'Kantine (oude melkstal)', 'i'=>'🍺', 'man'=>1],
+  'douche'  => ['n'=>'Douches',                 'i'=>'shower',     'u'=>'d'],
+  'wc'      => ['n'=>'Toiletten',               'i'=>'toilet',     'u'=>'w'],
+  'inv'     => ['n'=>'Invalidetoilet',          'i'=>'wheelchair', 'cap'=>1, 'always'=>1],
+  'stal'    => ['n'=>'Melkstal (max 8 tegelijk)','i'=>'cow',       'cap'=>8, 'man'=>1],
+  'zwem'    => ['n'=>'Buitenzwembad',           'i'=>'pool',       'sun'=>1],
+  'kantine' => ['n'=>'Kantine (oude melkstal)', 'i'=>'beer',       'man'=>1],
 ];
 //* info: Losse units: sleutel = letter + nummer (d0..d11, w0..w13, m0..m5)
 const UNITS = ['d'=>['n'=>12,'name'=>'Douche'], 'w'=>['n'=>14,'name'=>'Toilet'], 'm'=>['n'=>6,'name'=>'Wasmachine']];
@@ -76,6 +76,11 @@ function save(){ global $fh,$S; ftruncate($fh,0); rewind($fh); fwrite($fh,json_e
 
 //* info: helpers 
 function h($s){ return htmlspecialchars((string)$s,ENT_QUOTES); }
+
+function icon($name,$cls='icon'){
+  return '<img src="assets/icons/'.h($name).'.png" alt="" class="'.h($cls).'">';
+}
+
 function valid_pool_date($date){
   if(!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/',$date)) return false;
   $parsed = DateTimeImmutable::createFromFormat('!Y-m-d',$date);

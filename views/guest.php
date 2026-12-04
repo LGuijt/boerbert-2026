@@ -8,8 +8,9 @@
 <?php foreach(FACILITIES as $id=>$f):
   [$tekst,$kleur,$sub] = status($id); $o=count(facility_occupants($id)); $cap=capacity($id); ?>
   <div class="card">
-    <h3><?=$f['i']?> <?=h($f['n'])?></h3>
+    <h3><?=icon($f['i'])?> <?=h($f['n'])?></h3>
     <span class="pill <?=$kleur?>"><?=$tekst?></span>
+    
     <?php if($id=='zwem'):
       if($poolScheduleChanged): ?><div class="pool-schedule-notice"><strong>Let op: de zwemtijden zijn aangepast.</strong><span>Vandaag is het zwembad open van <?=h($sunrise)?> tot <?=h($sunset)?>.</span></div><?php endif ?>
       <?php if(!$poolOpen): ?>
@@ -56,6 +57,7 @@
       <div class="pool-clock-legend"><span class="pool-clock-legend__open">Open</span><span class="pool-clock-legend__closed">Gesloten</span></div>
       <?php endif ?>
     <?php endif ?>
+
     <?php if($cap && in_array($kleur,['ok','warn'])): ?><div class="bar"><i style="width:<?=min(100,$o/$cap*100)?>%"></i></div><?php endif ?>
     <div class="mut"><?=h($sub)?>
       <?php if(isset($f['u']) && working($f['u'])<count($S['u'][$f['u']])): ?> · <?=working($f['u'])?> van <?=count($S['u'][$f['u']])?> werken<?php endif ?>
@@ -72,7 +74,7 @@
       </form>
     <?php endif ?>
     <?php if(isset($f['u'])): units($f['u'],'guest');
-    else: ?><a class="btn d" href="?melden=<?=$id?>">Probleem melden</a><?php endif ?>
+    else: ?><a class="btn action" href="?melden=<?=$id?>">Probleem melden</a><?php endif ?>
     <?php $chartFacilityName=short_name($id); $chartData=$weeklyUsage[$id]; include __DIR__.'/usage_chart.php'; ?>
   </div>
 <?php endforeach ?>

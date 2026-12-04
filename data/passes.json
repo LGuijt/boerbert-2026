@@ -1,15 +1,16 @@
 {
     "1001": {
         "uid": "A20E9451",
-        "pin_hash": "$2y$12$xvBbljm1qeeL17gVv3BzX.t6OYNoYFu6Xkxr1Sy\/eWm19PDn8nm8q",
+        "pin_hash": "$2y$10$1ULajYSjCz9GZVqFXKfyPORwAqwgNQtjXBh6enpl8b2kAMCleFZDy",
         "name": "",
-        "active": true,
-        "ver": 1
+        "active": true
     },
     "1002": {
         "uid": "92237F51",
-        "pin_hash": "$2y$12$Ws6XhkqVWtumuag01RmK.e5J5f3.dnfHMid.fEJ4q0gsYcmV2JrFW",
+        "pin_hash": "$2y$10$VIvOYGBi6AVVdaxa2FM7Iuy1w.\/bND6LGifX.srx9C9gxgGIswGwe",
         "name": "",
-        "active": true
+        "active": true,
+        "ver": 2,
+        "note": "b"
     }
 }

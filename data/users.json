@@ -2,7 +2,13 @@
     "bert": {
         "name": "Bert",
         "role": "admin",
-        "hash": "$2y$12$sU\/bJoaT4Jo4WIJbr9mgE.aKzrBZkg29.5YwDZnEa5ZvFvYW2STae",
+        "hash": "$2y$10$cUV8Pf.G5VJ\/mtR4a8.u2ev\/jWN4JtMkBqJwYvxffEhke1LJyLvXq",
+        "must_change": false
+    },
+    "anita": {
+        "name": "anita de boer",
+        "role": "staff",
+        "hash": "$2y$10$vfxSrcyMgty6a61bM8fRr.EDDBRFp2vc3Szv5bD3BUvC6JvkBmvWm",
         "must_change": false
     }
 }
