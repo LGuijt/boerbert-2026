@@ -6,35 +6,43 @@
 <?php include __DIR__.'/meldingen.php' ?>
 
 <!--//* info: zodat bert de poortjes kan testen zonder pas -->
-<h2>Pas-scans</h2>
-<div class="card"><div class="mut">Test-pas (de echte lezers sturen naar <code>api.php</code> met de scanner-sleutel)</div>
-  <input name="card" placeholder="Pasnummer" value="<?=h($_SESSION['card'] ?? '')?>"></div>
+
+<div class="card">
+  <h3>Pas-scans</h3>
+  <div class="mut">Test-pas (de echte lezers sturen naar <code>api.php</code> met de scanner-sleutel)</div>
+  <input name="card" placeholder="Pasnummer" value="<?=h($_SESSION['card'] ?? '')?>">
+</div>
 
 
 <!--//* info: loop voor bijna alle facilities-->
 <div class="grid" style="margin-top:12px">
 <?php foreach(FACILITIES as $id=>$f): $cap=capacity($id); ?>
   <div class="card">
-    <h3><?=$f['i']?> <?=h($f['n'])?></h3>
+    <h3><?=icon($f['i'])?> <?=h($f['n'])?></h3>
     <div class="mut">Nu: <?=count($S['in'][$id] ?? [])?><?=$cap ? " / $cap" : ''?></div>
-    <button class="btn p" name="x" value="scan:<?=$id?>:in">Pas in</button>
-    <button class="btn" name="x" value="scan:<?=$id?>:out">Pas uit</button>
-    <?php if(!empty($f['man'])): ?><button class="btn" name="x" value="open:<?=$id?>:<?=is_closed($id)?'on':'off'?>"><?=is_closed($id)?'Openen':'Sluiten'?></button><?php endif ?>
+    <div style="display:flex; align-items:center;">
+    <button class="btn primary" name="x" value="scan:<?=$id?>:in">Pas in</button>
+    <button class="btn secondary" name="x" value="scan:<?=$id?>:out">Pas uit</button>
+    </div>
+    <?php if(!empty($f['man'])): ?><button class="btn action" name="x" value="open:<?=$id?>:<?=is_closed($id)?'on':'off'?>"><?=is_closed($id)?'Openen':'Sluiten'?></button><?php endif ?>
     <?php if(isset($f['u'])): units($f['u'],'admin');
-    else: ?><button class="btn d" name="x" value="defect:<?=$id?>:<?=empty($S['def'][$id])?'on':'off'?>"><?=empty($S['def'][$id])?'Defect melden':'Defect opheffen'?></button><?php endif ?>
+    else: ?><button class="btn error" name="x" value="defect:<?=$id?>:<?=empty($S['def'][$id])?'on':'off'?>"><?=empty($S['def'][$id])?'Defect melden':'Defect opheffen'?></button><?php endif ?>
   </div>
 <?php endforeach ?>
-  <?php unit_card('🧺 Wasmachines','m','admin') ?>
+  <?php unit_card('<img src="assets/icons/laundry.png" alt=""> Wasmachines','m','admin') ?>
 </div>
 
-<h2>Zwembad</h2>
+<div class="card-grid">
 <div class="card">
+  <div class="card-kop">
+    <h3>Zwembad</h3>
+  </div>
   <div class="mut">Vandaag: <?=h($sunrise)?> – <?=h($sunset)?><?=$poolScheduleChanged ? ' (aangepast)' : ' (automatisch berekend)'?> – het zwembad is nu <?=$poolOpen ? 'open' : 'gesloten en leeg'?></div>
   <div class="pool-schedule">
     <label>Datum
       <input type="text" name="pool_date" value="<?=date('d/m/Y',strtotime($poolEditDate))?>" placeholder="dd/mm/jjjj" inputmode="numeric" pattern="\d{2}/\d{2}/\d{4}" title="Gebruik dd/mm/jjjj" required>
     </label>
-    <button class="btn" name="x" value="pool_schedule_load">Datum laden</button>
+    <button class="btn primary" name="x" value="pool_schedule_load">Datum laden</button>
     <?php if($poolEditIsScheduled): ?><div class="alert fine">Voor deze datum staan aangepaste tijden ingesteld.</div>
     <?php else: ?><div class="mut">Deze datum gebruikt standaard de berekende zonsopkomst en zonsondergang.</div><?php endif ?>
     <div class="pool-schedule__times">
@@ -46,12 +54,13 @@
       </label>
     </div>
     <div>
-      <button class="btn p" name="x" value="pool_schedule">Tijden opslaan</button>
-      <?php if($poolEditIsScheduled): ?><button class="btn" name="x" value="pool_schedule_clear">Terug naar zonsopkomst/-ondergang</button><?php endif ?>
+      <button class="btn primary" name="x" value="pool_schedule">Tijden opslaan</button>
+      <?php if($poolEditIsScheduled): ?><button class="btn secondary" style="padding: 10px 6px;" name="x" value="pool_schedule_clear">Terug naar zonsopkomst/-ondergang</button><?php endif ?>
     </div>
   </div>
 </div>
 
 <?php include __DIR__.'/schoonmaak.php' ?>
 <?php include __DIR__.'/hok.php' ?>
+</div>
 </form>
