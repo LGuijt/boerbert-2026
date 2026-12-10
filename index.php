@@ -185,8 +185,17 @@ $dag = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zat
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <?php if($view=='g' && !$melden): ?>
 <script>
+//* dit zorgt ervoor dat hij niet meer irritant omhoog gaat.
+window.addEventListener('load', function(){
+  var main = document.querySelector('main');
+  var pos = sessionStorage.getItem('scrollPos');
+  if(main && pos !== null){ main.scrollTop = parseInt(pos, 10); sessionStorage.removeItem('scrollPos'); }
+});
 window.setInterval(function(){
-  if(!document.querySelector('.facility-usage[open]')) window.location.reload();
+  if(document.querySelector('.facility-usage[open]')) return;
+  var main = document.querySelector('main');
+  if(main) sessionStorage.setItem('scrollPos', main.scrollTop);
+  window.location.reload();
 },10000);
 </script>
 <?php endif ?>
