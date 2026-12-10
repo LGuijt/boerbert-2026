@@ -6,6 +6,7 @@ const FROM_MAIL   = 'camping@example.com';  //* info: afzender (liefst een adres
 const SCANNER_KEY = 'verander-mij-ook';     //* info: sleutel voor de pasjeslezers
 const LAT = 52.09; const LON = 5.12;        //* info: locatie camping (voor zonsondergang)
 const WEB_OCCUPANCY_TIMEOUT = 14400;         //* info: website-check-ins vervallen na vier uur
+const WASH_MIN_MINUTES = 60;   //* info: minimale duur van een wasbeurt (nog afstemmen met team)
 //* info: ADMIN_KEY en STAFF_KEY zijn weg: inloggen gaat nu via accounts (auth.php + auth_store.php)
 // ===============================
 date_default_timezone_set('Europe/Amsterdam');
@@ -30,7 +31,7 @@ function state_open(){
   $dir = __DIR__.'/data';
   if(!is_dir($dir)){ mkdir($dir,0750); file_put_contents("$dir/.htaccess","Require all denied\n"); }
   $fh = fopen("$dir/state.json",'c+'); flock($fh,LOCK_EX);
-  $S = (json_decode(stream_get_contents($fh),true) ?: []) + ['in'=>[],'web_in'=>[],'occupancy_log'=>[],'vis'=>[],'def'=>[],'u'=>[],'open'=>['stal'=>1,'kantine'=>1],'meld'=>[],'hok'=>[],'clean'=>[],'rl'=>[],'usage_alerts'=>[],'meld_id'=>0];
+  $S = (json_decode(stream_get_contents($fh),true) ?: []) + ['in'=>[],'web_in'=>[],'occupancy_log'=>[],'vis'=>[],'def'=>[],'u'=>[],'open'=>['stal'=>1,'kantine'=>1],'meld'=>[],'hok'=>[],'clean'=>[],'rl'=>[],'usage_alerts'=>[],'meld_id'=>0, 'wash'=>[]];
   foreach(UNITS as $g=>$u){ //* info: oude 'mach' wordt overgenomen
     $old = $S['u'][$g] ?? ($g=='m' ? ($S['mach'] ?? []) : []);
     $S['u'][$g] = array_pad(array_slice($old,0,$u['n']),$u['n'],1);
@@ -214,6 +215,22 @@ function status($id){
   if($c)                            return ['Beschikbaar','ok',"$o van $c bezet"];
   return ['Open','ok',"$o aanwezig".(!empty($f['sun']) ? ' (geen limiet)' : '')];
 }
+function wash_minutes_left($k){
+  global $S;
+  $w = $S['wash'][$k] ?? null;
+  if(!$w) return null;
+  return max(0, (int)ceil(($w['since'] + WASH_MIN_MINUTES*60 - time())/60));
+}
+
+function wash_status($k){
+  global $S; $u = unit($k);
+  if(!$u || $u[0] != 'm') return ['Onbekend','off',''];
+  if(empty($S['u']['m'][$u[1]])) return ['Defect','bad','Het personeel is op de hoogte gesteld'];
+  $left = wash_minutes_left($k);
+  if($left === null) return ['Beschikbaar','ok',''];
+  if($left > 0) return ['Bezet','warn',"Nog minimaal $left min bezet"];
+  return ['Bezet','warn','De wasbeurt kan klaar zijn'];
+} 
 
 //* info: views includen 
 function units($g,$mode){ global $S; include __DIR__.'/views/units.php'; }
