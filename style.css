@@ -865,4 +865,5 @@ input {
   background: var(--card);
   color: var(--text-primary);
   font: 0.9rem system-ui;
+  margin-top:1em;
 }
