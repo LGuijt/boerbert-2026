@@ -1,5 +1,6 @@
 <!--//* info: login: gasten (pasnummer + pincode) en personeel/Bert (gebruikersnaam + wachtwoord)-->
 <div class="login">
+  <?php if ($portal == 'gast'): ?>
   <div class="card">
     <div class="card-kop">
       <h3>
@@ -20,7 +21,7 @@
       <button class="btn primary">Inloggen</button>
     </form>
   </div>
-
+<?php else: ?>
   <div class="card">
     <div class="card-kop">
       <h3>
@@ -39,4 +40,5 @@
       <button class="btn primary">Inloggen</button>
     </form>
   </div>
+  <?php endif ?>
 </div>
