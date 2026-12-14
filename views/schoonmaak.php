@@ -29,7 +29,7 @@ foreach(['douche'=>'Douches','wc'=>'Toiletten'] as $id=>$title){
     <h2>Drukte voor schoonmakers</h2>
   </div>
 <?php foreach(FACILITIES as $id=>$f): if($id=='stal') continue; $v=$S['vis'][$id] ?? 0; ?>
-  <div class="row"><span style="min-width:130px"><?=$f['i']?> <?=h(short_name($id))?></span>
+  <div class="row"><span style="min-width:130px"><?=h(short_name($id))?></span>
     <span style="flex:1"><div class="bar"><i style="width:<?=$v/$mx*100?>%"></i></div></span>
     <span class="mut"><?=$v?>×</span><button class="btn primary" name="x" value="cleaned:<?=$id?>">Schoongemaakt</button></div>
   <?php if(!empty($S['clean'][$id])): ?><div class="mut">laatst schoongemaakt <?=h($S['clean'][$id])?></div><?php endif ?>

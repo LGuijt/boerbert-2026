@@ -1,42 +1,41 @@
 :root {
---bg-page:#DCE8D8; 
---bg-card:#FFFFFF;
---text-primary:#24382B; 
---text-secondary:#344A3B;
---available-bg:#E1F3DA; 
---available-text:#0F3A1F; 
---available-border:#1E6037;
---busy-bg:#559AD8; 
---busy-text:#000000; 
---busy-border:#0B3A6B;
---error-bg:#6B1713; 
---error-text:#FFFFFF; 
---error-border:#6B1713;
---disabled-bg:#E6E9E3; 
---disabled-text:#3F4F44; 
---disabled-border:#5C6B60;
---action-bg:#F9DFC8; 
---action-text:#4F2008; 
---action-border:#A04A12;
---notice-bg:#E4EEF8; 
---notice-text:#0B2A4A; 
---notice-border:#0B3A6B;
---focus-ring:#0B3A6B;
---line: #ddd6bc;
+  --bg-page: #dce8d8;
+  --bg-card: #ffffff;
+  --text-primary: #24382b;
+  --text-secondary: #344a3b;
+  --available-bg: #e1f3da;
+  --available-text: #0f3a1f;
+  --available-border: #1e6037;
+  --busy-bg: #559ad8;
+  --busy-text: #000000;
+  --busy-border: #0b3a6b;
+  --error-bg: #6b1713;
+  --error-text: #ffffff;
+  --error-border: #6b1713;
+  --disabled-bg: #e6e9e3;
+  --disabled-text: #3f4f44;
+  --disabled-border: #5c6b60;
+  --action-bg: #f9dfc8;
+  --action-text: #4f2008;
+  --action-border: #a04a12;
+  --notice-bg: #e4eef8;
+  --notice-text: #0b2a4a;
+  --notice-border: #0b3a6b;
+  --focus-ring: #0b3a6b;
+  --line: #ddd6bc;
 }
-.status { 
-  display:flex; 
-  align-items:center; 
-  gap:.5rem; 
-  padding:.75rem;
-  border-radius:8px; 
-  border:2px solid; 
-  font-weight:500; 
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 2px solid;
+  font-weight: 500;
 }
-:focus-visible { 
-  outline:3px 
-  solid var(--focus-ring); 
-  outline-offset:3px; 
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 /* @media (prefers-color-scheme: dark) {
@@ -59,7 +58,7 @@
 }
 body {
   margin: 0;
-  background:var(--bg-page);
+  background: var(--bg-page);
   color: var(--text-primary);
   font-family: sans-serif;
   display: grid;
@@ -76,7 +75,7 @@ header {
   border-bottom: 1px solid var(--text-primary);
   display: flex;
   flex-direction: column;
-  align-items:flex-end;
+  align-items: flex-end;
   max-height: 10vh;
 }
 header h1 {
@@ -94,32 +93,32 @@ nav {
   flex-direction: column;
   gap: 8px;
   max-height: 100vh;
-  grid-row: 1/span 2;
+  grid-row: 1 / span 2;
   background: var(--text-primary);
   color: var(--error-text);
   padding: 1em;
 }
 
-.login-side{
+.login-side {
   display: flex;
   flex-direction: column;
   gap: 8px;
   height: 100vh;
-  grid-row: 1/span 2;
+  grid-row: 1 / span 2;
   background: var(--text-primary);
   color: var(--error-text);
   padding: 1em;
 }
 
 nav a,
-nav button, nav span {
+nav button,
+nav span {
   padding: 2em;
   color: var(--error-text);
   font: inherit;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-
 }
 
 nav a,
@@ -133,10 +132,10 @@ nav button {
   margin-top: 2em;
 }
 
-nav button:hover{
-    background-color: var(--available-border);
-    border: var(--available-text);
-    padding: 2.1em;
+nav button:hover {
+  background-color: var(--available-border);
+  border: var(--available-text);
+  padding: 2.1em;
 }
 
 nav form {
@@ -144,17 +143,21 @@ nav form {
 }
 nav .on {
   background: var(--available-border);
-  border: var(--available-text)
+  border: var(--available-text);
 }
 
-nav span{
+nav span {
   border-bottom: 2px solid var(--text-secondary);
   padding-bottom: 1em;
   margin-bottom: 2em;
 }
 
 nav .off:hover {
-  background-color: color-mix(in srgb, var(--available-border) 60%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--available-border) 60%,
+    transparent
+  );
   border: var(--available-border);
   padding: 2.1em;
 }
@@ -193,8 +196,10 @@ h2 {
   width: 30px;
   height: 30px;
   background-color: var(--busy-text);
-  -webkit-mask: url("assets/finance_mode_100dp_000000_FILL0_wght400_GRAD0_opsz48.png") center / contain no-repeat;
-  mask: url("assets/finance_mode_100dp_000000_FILL0_wght400_GRAD0_opsz48.png") center / contain no-repeat;
+  -webkit-mask: url("assets/finance_mode_100dp_000000_FILL0_wght400_GRAD0_opsz48.png")
+    center / contain no-repeat;
+  mask: url("assets/finance_mode_100dp_000000_FILL0_wght400_GRAD0_opsz48.png")
+    center / contain no-repeat;
 }
 .analytics-grid {
   display: grid;
@@ -297,22 +302,22 @@ h2 {
 .card h3 {
   margin: 0 0 6px;
   font-size: 1.05rem;
-  display:flex;
+  display: flex;
   align-items: center;
   gap: 1em;
 }
 
-.card .text{
-  padding:1em;
+.card .text {
+  padding: 1em;
   border-bottom: 1px solid var(--text-secondary);
 
   p {
-    display:flex;
+    display: flex;
     justify-content: space-between;
   }
 }
 
-.actie-badge{
+.actie-badge {
   background-color: var(--action-bg);
   color: var(--action-text);
   border: 2px solid var(--action-border);
@@ -320,7 +325,7 @@ h2 {
   display: flex;
   align-items: center;
   padding: 1em;
-  span{
+  span {
     padding-left: 1em;
   }
 }
@@ -332,26 +337,42 @@ h2 {
   gap: 1em;
 }
 
-.acties {
+.pas-container {
   display: flex;
-  gap: .5rem;
   align-items: center;
 }
 
-.pas-status{
+.extra-buttons{
   display: flex;
   align-items: center;
-  gap:0.5em;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.extra-buttons .units {
+  flex-basis: 100%;
+}
+
+.acties {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.pas-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
   border-radius: 8px;
   border: 2px solid var(--available-text);
   background-color: lawngreen;
   padding: 4px 8px;
 }
 
-.notitie-form{
-  display:flex;
+.notitie-form {
+  display: flex;
   align-items: center;
-  gap: 1em
+  gap: 1em;
 }
 
 .modal {
@@ -363,11 +384,11 @@ h2 {
   color: var(--text-primary);
 }
 .modal::backdrop {
-  background: rgb(0 0 0 / .45);
+  background: rgb(0 0 0 / 0.45);
 }
 .modal form {
   display: grid;
-  gap: .4rem;
+  gap: 0.4rem;
 }
 .modal h3 {
   margin: 0;
@@ -378,7 +399,7 @@ h2 {
 .modal-acties {
   display: flex;
   justify-content: flex-end;
-  gap: .5rem;
+  gap: 0.5rem;
   margin-top: 1rem;
 }
 
@@ -402,7 +423,7 @@ h2 {
   padding: 8px 10px;
   border-radius: 8px;
   background: var(--available-bg);
-  border:2px solid var(--available-border);
+  border: 2px solid var(--available-border);
   font: 0.88rem system-ui;
 }
 .pool-times strong {
@@ -471,7 +492,9 @@ h2 {
     var(--available-bg) 0deg var(--open-angle),
     var(--action-bg) var(--open-angle) 360deg
   );
-  box-shadow: 0 0 0 3px var(--bg-card), 0 0 0 5px var(--line);
+  box-shadow:
+    0 0 0 3px var(--bg-card),
+    0 0 0 5px var(--line);
 }
 .pool-clock::before {
   position: absolute;
@@ -542,8 +565,12 @@ h2 {
   animation: pool-clock-seconds 60s linear infinite;
 }
 @keyframes pool-clock-seconds {
-  from { transform: rotate(var(--seconds-angle)); }
-  to { transform: rotate(calc(var(--seconds-angle) + 360deg)); }
+  from {
+    transform: rotate(var(--seconds-angle));
+  }
+  to {
+    transform: rotate(calc(var(--seconds-angle) + 360deg));
+  }
 }
 .pool-clock__pin {
   position: absolute;
@@ -566,18 +593,54 @@ h2 {
   font: 600 0.75rem system-ui;
   transform: translate(-50%, -50%);
 }
-.pool-clock__label--1 { top: 23%; left: 65%; }
-.pool-clock__label--2 { top: 35%; left: 77%; }
-.pool-clock__label--3 { top: 50%; left: 81%; }
-.pool-clock__label--4 { top: 65%; left: 77%; }
-.pool-clock__label--5 { top: 77%; left: 65%; }
-.pool-clock__label--6 { top: 81%; left: 50%; }
-.pool-clock__label--7 { top: 77%; left: 35%; }
-.pool-clock__label--8 { top: 65%; left: 23%; }
-.pool-clock__label--9 { top: 50%; left: 19%; }
-.pool-clock__label--10 { top: 35%; left: 23%; }
-.pool-clock__label--11 { top: 23%; left: 35%; }
-.pool-clock__label--12 { top: 19%; left: 50%; }
+.pool-clock__label--1 {
+  top: 23%;
+  left: 65%;
+}
+.pool-clock__label--2 {
+  top: 35%;
+  left: 77%;
+}
+.pool-clock__label--3 {
+  top: 50%;
+  left: 81%;
+}
+.pool-clock__label--4 {
+  top: 65%;
+  left: 77%;
+}
+.pool-clock__label--5 {
+  top: 77%;
+  left: 65%;
+}
+.pool-clock__label--6 {
+  top: 81%;
+  left: 50%;
+}
+.pool-clock__label--7 {
+  top: 77%;
+  left: 35%;
+}
+.pool-clock__label--8 {
+  top: 65%;
+  left: 23%;
+}
+.pool-clock__label--9 {
+  top: 50%;
+  left: 19%;
+}
+.pool-clock__label--10 {
+  top: 35%;
+  left: 23%;
+}
+.pool-clock__label--11 {
+  top: 23%;
+  left: 35%;
+}
+.pool-clock__label--12 {
+  top: 19%;
+  left: 50%;
+}
 .pool-clock-legend {
   display: flex;
   justify-content: center;
@@ -748,7 +811,7 @@ h2 {
   cursor: pointer;
 }
 
-.btns{
+.btns {
   display: flex;
   justify-content: end;
 }
@@ -764,47 +827,47 @@ h2 {
   font-weight: bold;
 }
 
-.mini{
+.mini {
   padding: 8px 11px;
 }
 
-.primary{
+.primary {
   border: 2px solid var(--text-primary);
   background: var(--text-secondary);
   color: var(--bg-card);
 }
 
-.secondary{
+.secondary {
   border: 2px solid var(--text-primary);
   background: var(--bg-card);
   color: var(--text-secondary);
 }
 
-.available{
+.available {
   border: 2px solid var(--available-border);
   background: var(--available-bg);
   color: var(--available-text);
 }
 
-.action{
+.action {
   border: 2px solid var(--action-border);
   background: var(--action-bg);
   color: var(--action-text);
 }
 
-.busy{
+.busy {
   border: 2px solid var(--busy-border);
   background: var(--busy-border);
   color: var(--busy-text);
 }
 
-.error{
+.error {
   border: 2px solid var(--error-border);
   background: var(--error-bg);
   color: var(--error-text);
 }
 
-.disabled{
+.disabled {
   border: 2px dashed var(--disabled-border);
   background: var(--disabled-bg);
   color: var(--disabled-text);
@@ -844,18 +907,18 @@ h2 {
 
 .alert.fine {
   background: var(--available-bg);
-  color:var(--available-text);
+  color: var(--available-text);
   border: 2px solid var(--available-border);
   display: flex;
   align-items: center;
-  gap:1em;
+  gap: 1em;
 }
 
-.alert-kop{
+.alert-kop {
   display: flex;
   align-items: center;
   font-weight: bold;
-  gap:1em;
+  gap: 1em;
 }
 
 input {
@@ -865,5 +928,130 @@ input {
   background: var(--card);
   color: var(--text-primary);
   font: 0.9rem system-ui;
-  margin-top:1em;
+  margin-top: 1em;
+}
+
+/* Plak dit onderaan style.css en verwijder daar de twee oude @media-blokken (.sidebar) */
+
+/* Desktop: wrapper en knop doen niks, sidebar blijft zoals hij was */
+.nav-menu {
+  display: contents;
+}
+nav .nav-toggle {
+  display: none;
+}
+
+@media screen and (max-width: 700px) {
+  body {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  header {
+    grid-row: 1;
+    grid-column: 2;
+    max-height: none;
+    justify-content: center;
+    padding: 10px 16px;
+  }
+
+  main {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    max-height: none;
+    min-height: 0;
+  }
+
+  nav {
+    grid-row: 1;
+    grid-column: 1;
+    max-height: none;
+    justify-content: center;
+    padding: 0 0.75em;
+  }
+  nav:empty {
+    display: none;
+  }
+
+  /* Hamburgerknop (blijft boven het menu staan) */
+  nav .nav-toggle,
+  nav .nav-toggle:hover {
+    display: block;
+    position: relative;
+    z-index: 12;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--error-text);
+    background-color: var(--text-secondary);
+    border: 2px solid var(--text-secondary);
+  }
+
+  /* Donkere achtergrond achter het menu */
+  nav.open::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  /* Uitschuifmenu */
+  .nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: fixed;
+    z-index: 11;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(80vw, 18rem);
+    overflow-y: auto;
+    padding: 4.5rem 1em 1em;
+    background-color: var(--text-primary);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.2s ease,
+      visibility 0.2s;
+  }
+  nav.open .nav-menu {
+    transform: none;
+    visibility: visible;
+  }
+
+  /* Compactere knoppen dan op desktop */
+  .nav-menu a,
+  .nav-menu button,
+  .nav-menu span,
+  .nav-menu a:hover,
+  .nav-menu button:hover {
+    padding: 1.5em;
+  }
+  .nav-menu span {
+    margin-bottom: 0.5em;
+  }
+  .nav-menu button {
+    margin-top: 1em;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pas-container {
+  gap:.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu {
+    transition: none;
+  }
 }

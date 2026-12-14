@@ -9,7 +9,7 @@
   <?php if ($page == 'guest'): ?>
     <script>
       window.setInterval(function () {
-        if (!document.querySelector('.facility-usage[open]')) window.location.reload();
+        if (!document.querySelector('.facility-usage[open], nav.open')) window.location.reload();
       }, 10000);
     </script>
   <?php endif ?>
