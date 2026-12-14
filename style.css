@@ -342,7 +342,7 @@ h2 {
   align-items: center;
 }
 
-.extra-buttons{
+.extra-buttons {
   display: flex;
   align-items: center;
   flex-direction: row;
@@ -372,6 +372,7 @@ h2 {
 .notitie-form {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1em;
 }
 
@@ -411,6 +412,12 @@ h2 {
   padding: 6px 0;
   border-bottom: 1px dashed var(--line);
 }
+
+.pas-btn-container {
+  display: flex;
+  justify-content: end;
+}
+
 .mut {
   color: color-mix(in srgb, var(--text-primary) 60%, transparent);
 }
@@ -468,6 +475,7 @@ h2 {
   gap: 12px;
   margin-top: 14px;
   font: 0.9rem system-ui;
+  max-width: 80vw;
 }
 .pool-schedule label {
   display: grid;
@@ -941,6 +949,21 @@ nav .nav-toggle {
   display: none;
 }
 
+.clean-name { min-width: 130px; }
+.clean-bar { flex: 1; }
+
+@media screen and (max-width: 480px) {
+  .card-grid { grid-template-columns: minmax(0, 1fr); }
+  .clean-card .row { flex-wrap: wrap; }
+  .clean-name { flex: 1; min-width: 0; }
+  .clean-bar { order: 1; flex-basis: 100%; } /* balk op een eigen regel */
+  .responsive-hide{display:none;}
+}
+
+@media screen and (max-width: 320px) {
+  .responsive-tall{padding-top:1.5em; padding-bottom:1.25em;}
+}
+
 @media screen and (max-width: 700px) {
   body {
     grid-template-columns: auto minmax(0, 1fr);
@@ -1044,10 +1067,18 @@ nav .nav-toggle {
   .card-grid {
     grid-template-columns: 1fr;
   }
-}
 
-.pas-container {
-  gap:.5em;
+  .pas-container {
+    gap: 0.5em;
+  }
+
+  .pas-btn-container {
+    flex-direction: column;
+    width: 50%;
+    margin-top:.5em;
+    border-top: 1px solid var(--text-primary);
+    padding-top:.5em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

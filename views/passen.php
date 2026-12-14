@@ -35,7 +35,7 @@
         <input id="n_<?= h($nr) ?>" name="note" maxlength="60" value="<?= h($p['note'] ?? '') ?>">
         <button class="btn primary" name="x" value="passnote">Notitie opslaan</button>
       </form>
-      <form method="post" style="display:flex; justify-content: end;">
+      <form method="post" class="pas-btn-container">
         <input type="hidden" name="nr" value="<?= h($nr) ?>">
         <button class="btn primary" name="x" value="newpin" formnovalidate
           data-confirm="Nieuwe pincode voor pas <?= h($nr) ?> aanmaken? De huidige gast wordt direct uitgelogd."
