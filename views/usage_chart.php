@@ -1,7 +1,6 @@
 <details class="facility-usage">
   <summary class="btn">Bekijk gemiddeld gebruik per week</summary>
   <div class="facility-usage__content">
-    <p class="facility-usage__note">Fictieve voorbeelddata van <?=h($chartData['period'])?>: gemiddeld aantal personen tegelijk aanwezig per uur. Balkhoogte loopt van 0 tot <?=h(number_format($chartData['scale_max'],1,',',''))?>.</p>
     <div class="facility-usage__rows" role="img" aria-label="Fictief gemiddeld gebruik van <?=h($chartFacilityName)?> per uur, berekend over de laatste 30 dagen (<?=h($chartData['period'])?>), voor maandag tot en met zondag. Balkhoogte: 0 tot <?=h(number_format($chartData['scale_max'],1,',',''))?> personen tegelijk aanwezig.">
       <?php foreach($chartData['days'] as $day=>$averages): ?>
         <div class="facility-usage__row" aria-hidden="true">

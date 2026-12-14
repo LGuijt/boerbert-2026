@@ -195,7 +195,11 @@ function weekly_usage_last_30_days(){
     $profile['sample_counts']=[];
     foreach($dailyMultipliers as $day=>$factors){
       $averageFactor=array_sum($factors)/count($factors);
-      $profile['days'][$day]=array_map(fn($value)=>round($value*$averageFactor,1),$profile['hourly_average']);
+           $max=$profile['scale_max'];
+      $profile['days'][$day]=array_map(function($value,$hour) use($averageFactor,$day,$facilityId,$max){
+        $noise=0.65+(abs(crc32($facilityId.$day.$hour))%71)/100; 
+        return min($max,round($value*$averageFactor*$noise,1));
+      },$profile['hourly_average'],array_keys($profile['hourly_average']));
       $profile['sample_counts'][$day]=count($factors);
     }
     $profile['period']=$period;
