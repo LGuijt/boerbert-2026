@@ -7,7 +7,7 @@
       <span>Personeel</span>
     </h3>
     <button type="button" class="btn secondary" onclick="document.getElementById('add_user').showModal()">
-      <img src="assets/icons/add.png" alt=""> <span>Medewerker toevoegen</span>
+      <img class="responsive-hide" src="assets/icons/add.png" alt=""> <span>Medewerker toevoegen</span>
     </button>
   </div>
 
@@ -27,7 +27,7 @@
 
           <form method="post">
             <input type="hidden" name="u" value="<?= h($un) ?>">
-            <button class="btn primary" name="x" value="deluser" data-confirm="Account van <?= h($u['name']) ?> verwijderen?"
+            <button class="btn primary responsive-tall" name="x" value="deluser" data-confirm="Account van <?= h($u['name']) ?> verwijderen?"
               data-confirm-label="Verwijderen">Verwijderen</button>
           </form>
         </div>

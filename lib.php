@@ -18,7 +18,7 @@ const FACILITIES = [
   'wc'      => ['n'=>'Toiletten',               'i'=>'toilet',     'u'=>'w'],
   'inv'     => ['n'=>'Invalidetoilet',          'i'=>'wheelchair', 'cap'=>1, 'always'=>1],
   'stal'    => ['n'=>'Melkstal (max 8 tegelijk)','i'=>'cow',       'cap'=>8, 'man'=>1],
-  'zwem'    => ['n'=>'Buitenzwembad',           'i'=>'pool',       'sun'=>1],
+  'zwem'    => ['n'=>'Zwembad',           'i'=>'pool',       'sun'=>1],
   'kantine' => ['n'=>'Kantine (oude melkstal)', 'i'=>'beer',       'man'=>1],
 ];
 //* info: Losse units: sleutel = letter + nummer (d0..d11, w0..w13, m0..m5)
