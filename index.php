@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     go();
   }
 
-  if(in_array($x,['facility_checkin','facility_checkout','occupancy_clear'],true)){
+  if(in_array($x,['facility_checkin','facility_checkout','occupancy_clear','event_save','event_delete'],true)){
     $provided=(string)($_POST['csrf_token']??'');
     if(!hash_equals($_SESSION['csrf_token'],$provided)){
       $_SESSION['flash']='De sessie is verlopen. Probeer het opnieuw.';
@@ -53,6 +53,45 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
       $_SESSION['flash'] = $e ?: 'Wachtwoord gewijzigd. Welkom!';
     }
     go();
+  }
+
+  if($x=='event_save'){
+    if($role!='admin'){
+      $_SESSION['flash']='Geen toegang';
+      go();
+    }
+    [$savedId,$e]=event_upsert($_POST);
+    if($e){
+      $_SESSION['flash']=$e;
+      $_SESSION['event_draft']=[];
+      foreach(['event_id','event_title','event_date','event_time','event_location','event_summary','event_details','event_button','event_active'] as $field){
+        if(isset($_POST[$field])) $_SESSION['event_draft'][$field]=$_POST[$field];
+      }
+      $_SESSION['event_draft']['event_active']=!empty($_POST['event_active'])?'1':'0';
+    } else {
+      save();
+      unset($_SESSION['event_draft']);
+      $_SESSION['flash']='Het evenement is opgeslagen.';
+      $_SESSION['event_draft']=[];
+    }
+    $editId=$savedId??trim((string)($_POST['event_id']??''));
+    go('b'.($editId!==''?'&edit_event='.rawurlencode($editId):'').'#event-ad-manager');
+  }
+
+  if($x=='event_delete'){
+    if($role!='admin'){
+      $_SESSION['flash']='Geen toegang';
+      go();
+    }
+    $deleteId=$_POST['event_id']??'';
+    $e=event_delete(is_string($deleteId)?$deleteId:'');
+    if($e) $_SESSION['flash']=$e;
+    else {
+      save();
+      unset($_SESSION['event_draft']);
+      $_SESSION['flash']='Het evenement is verwijderd.';
+    }
+    go('b#event-ad-manager');
   }
 
   if (in_array($x, ['adduser', 'resetpw', 'deluser'], true)) { // accountbeheer: alleen Bert
@@ -168,6 +207,13 @@ if ($view == 'a' && !has_role('admin'))
 if ($view == 'p' && !has_role('staff'))
   $view = 'g';   // pasbeheer: personeel en Bert
 $mustChange = $user && $user['must_change'];
+$eventPage = array_key_exists('event',$_GET);
+$requestedEventId=$_GET['event']??'';
+$eventAd = event_get(is_string($requestedEventId)?$requestedEventId:'');
+$eventAdPublished = event_ad_is_published($eventAd) && $eventAd['date']>=date('Y-m-d');
+$upcomingEvents = array_values(events_upcoming());
+$popupEvent = $upcomingEvents[0]??null;
+$showEventPopup = !$eventPage && !$melden && $view=='g' && !$mustChange && $popupEvent!==null;
 $poolEditDate = $_GET['pool_date'] ?? date('Y-m-d');
 if (!valid_pool_date($poolEditDate) || $poolEditDate < date('Y-m-d'))
   $poolEditDate = date('Y-m-d');
@@ -183,14 +229,13 @@ $dag = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zat
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <?php if($view=='g' && !$melden): ?>
+  <?php if($role=='guest' && !$mustChange && $view=='g' && !$melden && !$eventPage && !isset($_GET['events'])): ?>
 <script>
 window.setInterval(function(){
   if(!document.querySelector('.facility-usage[open]')) window.location.reload();
 },10000);
 </script>
 <?php endif ?>
-<!-- <?php if($user && !$mustChange && $view=='g' && !$melden): ?><meta http-equiv="refresh" content="10"><?php endif ?> -->
 <title>Boerencamping – Faciliteiten</title>
   <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
 </head>
@@ -205,7 +250,12 @@ window.setInterval(function(){
     <?php if ($flash): ?>
       <div class="alert"><?= h($flash) ?></div><?php endif ?>
     <?php
-    if (!$user) {
+    if (!$eventPage && !$melden && !$mustChange && $view=='g') {
+      include __DIR__ . '/views/events.php';
+    }
+    if ($eventPage && (!$user || !$mustChange)) {
+      include __DIR__ . '/views/event.php';
+    } elseif (!$user) {
       include __DIR__ . '/views/login.php';
     } elseif ($mustChange) {
       include __DIR__ . '/views/wachtwoord.php';
@@ -220,6 +270,8 @@ window.setInterval(function(){
     }
     ?>
   </main>
+
+  <?php if($showEventPopup) include __DIR__ . '/views/event_popup.php'; ?>
 
   <?php //* info: bevestigingsvenster. Zet data-confirm="vraag" (en optioneel data-confirm-label="Knoptekst") op een knop om er een modal bij te krijgen ?>
   <dialog id="confirm-dialog" aria-labelledby="cd-text">

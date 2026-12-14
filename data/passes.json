@@ -7,10 +7,10 @@
     },
     "1002": {
         "uid": "92237F51",
-        "pin_hash": "$2y$10$VIvOYGBi6AVVdaxa2FM7Iuy1w.\/bND6LGifX.srx9C9gxgGIswGwe",
+        "pin_hash": "$2y$12$JclXjGABsJlMXmwZgBs3keEY6EGRaJzVjSWI9qRdID7tNDwVrfttS",
         "name": "",
         "active": true,
-        "ver": 2,
+        "ver": 3,
         "note": "b"
     }
 }

@@ -1,4 +1,6 @@
 <!-- //* info: admin pagina specifiek voor Bestie Bert -->
+<?php include __DIR__.'/event_admin.php' ?>
+
 <form method="post">
 <input type="hidden" name="csrf_token" value="<?=h($csrfToken)?>">
 <button name="x" value="noop" hidden></button>

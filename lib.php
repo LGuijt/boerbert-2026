@@ -30,7 +30,7 @@ function state_open(){
   $dir = __DIR__.'/data';
   if(!is_dir($dir)){ mkdir($dir,0750); file_put_contents("$dir/.htaccess","Require all denied\n"); }
   $fh = fopen("$dir/state.json",'c+'); flock($fh,LOCK_EX);
-  $S = (json_decode(stream_get_contents($fh),true) ?: []) + ['in'=>[],'web_in'=>[],'occupancy_log'=>[],'vis'=>[],'def'=>[],'u'=>[],'open'=>['stal'=>1,'kantine'=>1],'meld'=>[],'hok'=>[],'clean'=>[],'rl'=>[],'usage_alerts'=>[],'meld_id'=>0];
+  $S = (json_decode(stream_get_contents($fh),true) ?: []) + ['in'=>[],'web_in'=>[],'occupancy_log'=>[],'events'=>[],'event_ad'=>[],'vis'=>[],'def'=>[],'u'=>[],'open'=>['stal'=>1,'kantine'=>1],'meld'=>[],'hok'=>[],'clean'=>[],'rl'=>[],'usage_alerts'=>[],'meld_id'=>0];
   foreach(UNITS as $g=>$u){ //* info: oude 'mach' wordt overgenomen
     $old = $S['u'][$g] ?? ($g=='m' ? ($S['mach'] ?? []) : []);
     $S['u'][$g] = array_pad(array_slice($old,0,$u['n']),$u['n'],1);
@@ -38,6 +38,7 @@ function state_open(){
   unset($S['mach']);
   if(!is_array($S['web_in'])) $S['web_in']=[];
   if(!is_array($S['occupancy_log'])) $S['occupancy_log']=[];
+  migrate_legacy_event_ad($S);
   foreach($S['web_in'] as $facilityId=>$occupants){
     if(!isset(FACILITIES[$facilityId]) || !is_array($occupants)){ unset($S['web_in'][$facilityId]); continue; }
     foreach($occupants as $uid=>$startedAt){
@@ -73,6 +74,98 @@ function state_open(){
   if(!$poolOpen){ $S['in']['zwem'] = []; $S['web_in']['zwem'] = []; } // buiten openingstijden: zwembad leeg
 }
 function save(){ global $fh,$S; ftruncate($fh,0); rewind($fh); fwrite($fh,json_encode($S)); }
+
+function migrate_legacy_event_ad(&$state){
+  if(!is_array($state['events']??null)) $state['events']=[];
+  if(!$state['events'] && is_array($state['event_ad']??null) && $state['event_ad']){
+    $legacyEvent=$state['event_ad'];
+    $legacyEvent['id']='legacy-event';
+    $state['events']['legacy-event']=$legacyEvent;
+  }
+  unset($state['event_ad']);
+}
+
+function event_ad_is_published($event){
+  return is_array($event) && !empty($event['active']) &&
+    is_string($event['title']??null) && trim($event['title'])!=='' &&
+    is_string($event['summary']??null) && trim($event['summary'])!=='' &&
+    is_string($event['details']??null) && trim($event['details'])!=='' &&
+    valid_pool_date($event['date']??'');
+}
+function events_all(){
+  global $S;
+  $events=[];
+  foreach($S['events']??[] as $id=>$event){
+    if(!is_array($event)) continue;
+    $event['id']=(string)($event['id']??$id);
+    $events[$event['id']]=$event;
+  }
+  uasort($events,function($a,$b){
+    $dateCompare=strcmp((string)($a['date']??''),(string)($b['date']??''));
+    if($dateCompare!==0) return $dateCompare;
+    $timeCompare=strcmp((string)($a['time']??''),(string)($b['time']??''));
+    return $timeCompare!==0 ? $timeCompare : strcmp((string)($a['title']??''),(string)($b['title']??''));
+  });
+  return $events;
+}
+function event_get($id){
+  if(!is_string($id) || !preg_match('/^[a-zA-Z0-9_-]{1,40}$/',$id)) return null;
+  $events=events_all();
+  return $events[$id]??null;
+}
+function events_upcoming(){
+  return array_filter(events_all(),fn($event)=>event_ad_is_published($event) && $event['date']>=date('Y-m-d'));
+}
+function event_upsert($input){
+  global $S;
+  if(!is_array($input)) return [null,'Ongeldige evenementgegevens.'];
+  $events=events_all();
+  $rawId=$input['event_id']??'';
+  if(!is_string($rawId)) return [null,'Ongeldige evenementgegevens.'];
+  $id=trim($rawId);
+  if($id!=='' && !isset($events[$id])) return [null,'Dit evenement bestaat niet meer. Laad de beheerpagina opnieuw.'];
+  foreach(['event_title','event_date','event_time','event_location','event_summary','event_details','event_button'] as $field){
+    if(isset($input[$field]) && !is_string($input[$field])) return [null,'Ongeldige evenementgegevens.'];
+  }
+  $fields=[
+    'title'=>trim((string)($input['event_title']??'')),
+    'date'=>trim((string)($input['event_date']??'')),
+    'time'=>trim((string)($input['event_time']??'')),
+    'location'=>trim((string)($input['event_location']??'')),
+    'summary'=>trim((string)($input['event_summary']??'')),
+    'details'=>trim((string)($input['event_details']??'')),
+    'button'=>trim((string)($input['event_button']??'')),
+  ];
+  $limits=['title'=>80,'location'=>120,'summary'=>240,'details'=>5000,'button'=>40];
+  if($fields['title']==='' || $fields['summary']==='' || $fields['details']===''){
+    return [null,'Vul de titel, korte aankondiging en volledige informatie in.'];
+  }
+  foreach($limits as $field=>$limit){
+    if(strlen($fields[$field])>$limit) return [null,'Een of meer tekstvelden zijn te lang.'];
+  }
+  if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$fields['date']) ||
+     !valid_pool_date($fields['date'])){
+    return [null,'Vul een geldige datum voor het evenement in.'];
+  }
+  if($fields['time']!=='' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$fields['time'])){
+    return [null,'Vul een geldige begintijd in.'];
+  }
+  $fields['button']=$fields['button']!=='' ? $fields['button'] : 'Bekijk alle informatie';
+  $fields['active']=!empty($input['event_active']);
+  if($id==='') $id=bin2hex(random_bytes(8));
+  $fields['id']=$id;
+  $fields['updated']=bin2hex(random_bytes(8));
+  $S['events'][$id]=$fields;
+  return [$id,null];
+}
+function event_delete($id){
+  global $S;
+  if(!is_string($id) || !preg_match('/^[a-zA-Z0-9_-]{1,40}$/',$id) || !isset($S['events'][$id])){
+    return 'Dit evenement is niet gevonden.';
+  }
+  unset($S['events'][$id]);
+  return null;
+}
 
 //* info: helpers 
 function h($s){ return htmlspecialchars((string)$s,ENT_QUOTES); }
