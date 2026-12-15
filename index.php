@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if($e){
       $_SESSION['flash']=$e;
       $_SESSION['event_draft']=[];
-      foreach(['event_id','event_title','event_date','event_time','event_location','event_summary','event_details','event_button','event_active'] as $field){
+      foreach(['event_id','event_title','event_date','event_time','event_location','event_summary','event_details','event_button','event_labels','event_active'] as $field){
         if(isset($_POST[$field])) $_SESSION['event_draft'][$field]=$_POST[$field];
       }
       $_SESSION['event_draft']['event_active']=!empty($_POST['event_active'])?'1':'0';

@@ -5,10 +5,13 @@ unset($_SESSION['event_draft']);
 $editInput=$_GET['edit_event']??'';
 $editEventId=(string)($eventDraft['event_id']??(is_string($editInput)?$editInput:''));
 $savedEvent=$editEventId!=='' ? event_get($editEventId) : null;
-$eventValue=function($field) use ($eventDraft,$savedEvent){
+$savedLabels=implode(', ',event_labels($savedEvent));
+$eventValue=function($field) use ($eventDraft,$savedEvent,$savedLabels){
   if(array_key_exists('event_'.$field,$eventDraft)) return $eventDraft['event_'.$field];
+  if($field==='labels') return $savedLabels;
   return $savedEvent[$field]??'';
 };
+$labelSuggestions=event_label_suggestions();
 $eventActive=array_key_exists('event_active',$eventDraft)
   ? $eventDraft['event_active']==='1'
   : !empty($savedEvent['active']);
@@ -41,6 +44,13 @@ $eventActive=array_key_exists('event_active',$eventDraft)
 
     <label for="event-location">Locatie (optioneel)</label>
     <input id="event-location" name="event_location" maxlength="120" value="<?=h($eventValue('location'))?>">
+
+    <label for="event-labels">Categorieën / labels</label>
+    <input id="event-labels" name="event_labels" maxlength="300" value="<?=h($eventValue('labels'))?>" list="event-label-suggestions" placeholder="Bijv. 18+, Kerst, Kids">
+    <datalist id="event-label-suggestions">
+      <?php foreach($labelSuggestions as $label): ?><option value="<?=h($label)?>"><?php endforeach ?>
+    </datalist>
+    <div class="mut">Typ een of meer labels, gescheiden door komma’s. Je kunt bestaande labels kiezen of nieuwe invoeren (maximaal 8).</div>
 
     <label for="event-summary">Korte aankondiging voor de pop-up</label>
     <textarea id="event-summary" name="event_summary" maxlength="240" rows="3" required><?=h($eventValue('summary'))?></textarea>

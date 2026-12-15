@@ -49,6 +49,7 @@ $nextMonth=$calendarMonth->modify('+1 month');
           <div class="events-list__content">
             <h3><?=h($event['title'])?></h3>
             <div class="mut"><?=h(date('d-m-Y',strtotime($event['date'])))?><?=$event['time']!==''?' · '.h($event['time']):''?><?=$event['location']!==''?' · '.h($event['location']):''?></div>
+            <?php if($labels=event_labels($event)): ?><div class="event-labels"><?php foreach($labels as $label): ?><span class="event-label"><?=h($label)?></span><?php endforeach ?></div><?php endif ?>
             <p><?=h($event['summary'])?></p>
             <a class="btn secondary" href="index.php?event=<?=rawurlencode((string)$event['id'])?>"><?=h($event['button']?:'Bekijk alle informatie')?></a>
           </div>
@@ -80,7 +81,10 @@ $nextMonth=$calendarMonth->modify('+1 month');
           <div class="events-calendar__day" aria-label="<?=h($date)?>">
             <span class="events-calendar__number"><?=$day?></span>
             <?php foreach($dayEvents as $event): ?>
-              <a class="events-calendar__event" href="index.php?event=<?=rawurlencode((string)$event['id'])?>"><?=h($event['title'])?></a>
+              <a class="events-calendar__event" href="index.php?event=<?=rawurlencode((string)$event['id'])?>">
+                <?=h($event['title'])?>
+                <?php if($labels=event_labels($event)): ?><small><?=h(implode(', ',$labels))?></small><?php endif ?>
+              </a>
             <?php endforeach ?>
           </div>
         <?php endif ?>

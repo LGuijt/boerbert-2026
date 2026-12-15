@@ -4,6 +4,7 @@
     <span class="event-popup__eyebrow">Evenement</span>
     <strong id="event-popup-title"><?=h($popupEvent['title'])?></strong>
     <span class="event-popup__summary"><?=h($popupEvent['summary'])?></span>
+    <?php if($labels=event_labels($popupEvent)): ?><span class="event-labels"><?php foreach($labels as $label): ?><span class="event-label"><?=h($label)?></span><?php endforeach ?></span><?php endif ?>
     <span class="event-popup__facts"><?=h(date('d-m-Y',strtotime($popupEvent['date'])))?><?=$popupEvent['time']!==''?' · '.h($popupEvent['time']):''?><?=$popupEvent['location']!==''?' · '.h($popupEvent['location']):''?></span>
     <span class="event-popup__action"><?=h($popupEvent['button']?:'Bekijk alle informatie')?> <span aria-hidden="true">→</span></span>
   </a>

@@ -1093,6 +1093,24 @@ textarea {
 .events-list__content p {
   margin: 8px 0;
 }
+.event-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.event-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid var(--available-border);
+  border-radius: 999px;
+  background: var(--available-bg);
+  color: var(--available-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
 .events-calendar__heading {
   justify-content: center;
   margin: 12px 0;
@@ -1137,6 +1155,8 @@ textarea {
   font-weight: 700;
 }
 .events-calendar__event {
+  display: grid;
+  gap: 2px;
   padding: 4px;
   overflow: hidden;
   border-radius: 4px;
@@ -1146,6 +1166,10 @@ textarea {
   line-height: 1.25;
   text-decoration: none;
   text-overflow: ellipsis;
+}
+.events-calendar__event small {
+  font-size: 0.68rem;
+  font-weight: 400;
 }
 .event-admin__list-title {
   margin-top: 24px;
