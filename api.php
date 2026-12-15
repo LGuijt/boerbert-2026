@@ -34,15 +34,7 @@ if ($err) {
     exit;
 }
 
-$result = $S['scanresult'] ?? [
-    'action' => 'unknown',
-    'occupancy' => 0
-];
-
-// Tijdelijk resultaat niet bewaren.
-unset($S['scanresult']);
-
-save();
+$result = $scanResult ?? ['action' => 'unknown', 'occupancy' => 0];
 
 echo json_encode([
     'ok' => true,

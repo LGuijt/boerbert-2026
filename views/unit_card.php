@@ -1,7 +1,7 @@
 <!--//* templates voor de facilities cards-->
 <?php // vars: $title, $g, $mode<?php /* templates voor de facilities cards */ ?>
 <?php 
-$w=working($g); $n=count($S['u'][$g]); ?>
+$w=working($g); $n=UNITS[$g]['n']; ?>
 <div class="card">
   <h3><?=$title?></h3>
   <?php if($mode=='admin'): ?>

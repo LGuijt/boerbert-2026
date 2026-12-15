@@ -4,36 +4,33 @@ require __DIR__ . '/auth.php';
 auth_start();
 $_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
 state_open();
-$user = auth_user();                       //* info: null | ['role','id','name','must_change']
-$role = $user['role'] ?? '';               //* info: '' | 'guest' | 'staff' | 'admin'
-$ACTOR = $role == 'guest' ? 'pas ' . $user['id'] : ''; //* info: wordt in act() gebruikt (rate limit + wie meldde het)
 
-$GUEST_PASS_ID = $role=='guest' ? (string)$user['id'] : '';
-$csrfToken = $_SESSION['csrf_token'];
-
-function go($v = '')
+function go()
 {
-  header('Location: index.php' . ($v ? "?v=$v" : ''));
+  header('Location: gast');
   exit;
 }
 
-//* info: formulieren verwerken (Post/Redirect/Get) 
+$portal = 'gast';
+$user = auth_user();
+$role = $user['role'] ?? '';
+if ($user && $role != 'guest') { // personeel/Bert horen in het beheerportaal
+  header('Location: beheer');
+  exit;
+}
+$ACTOR = $user ? 'pas ' . $user['id'] : '';
+$GUEST_PASS_ID = $user ? (string) $user['id'] : '';
+$csrfToken = $_SESSION['csrf_token'];
+
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
   $x = (string) ($_POST['x'] ?? '');
 
-  //* info: 1. niet ingelogd: alleen inloggen is mogelijk
   if (!$user) {
-    $e = null;
-    if ($x == 'login_staff')
-      $e = login_staff($_POST['u'] ?? '', $_POST['pw'] ?? '');
-    elseif ($x == 'login_guest')
-      $e = login_guest($_POST['pas'] ?? '', $_POST['pin'] ?? '');
-    if ($e)
+    if ($x == 'login_guest' && ($e = login_guest($_POST['pas'] ?? '', $_POST['pin'] ?? '')))
       $_SESSION['flash'] = $e;
     go();
   }
 
-  //* info: 2. ingelogd
   if ($x == 'logout') {
     auth_logout();
     go();
@@ -168,156 +165,29 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     default => null,
   };
   if ($b !== null) {
-    $err = act($a, $b, $role);
+    $err = act($a, $b, 'guest');
     if ($err)
       $_SESSION['flash'] = $err[0];
     else {
-      save();
-      if($a=='report') $_SESSION['flash']=$p2=='maintenance'
-        ? 'Uw onderhoudsverzoek is naar het personeel gestuurd.'
-        : 'Bedankt! Het personeel is gewaarschuwd.';
-      elseif($a=='maintenance_done') $_SESSION['flash']='Het onderhoudsverzoek is afgehandeld.';
-      elseif($a=='pool_schedule') $_SESSION['flash']='De aangepaste zwemtijden zijn opgeslagen.';
-      elseif($a=='pool_schedule_clear') $_SESSION['flash']='De aangepaste zwemtijden zijn verwijderd.';
-      elseif($a=='facility_checkin') $_SESSION['flash']='U bent ingecheckt. Vergeet niet uit te checken wanneer u klaar bent.';
-      elseif($a=='facility_checkout') $_SESSION['flash']='U bent uitgecheckt. Bedankt!';
-      elseif($a=='occupancy_clear') $_SESSION['flash']='De bezetting is gewist.';
+      $_SESSION['flash'] = match ($a) {
+        'report' => $p2 == 'maintenance' ? 'Uw onderhoudsverzoek is naar het personeel gestuurd.' : 'Bedankt! Het personeel is gewaarschuwd.',
+        'facility_checkin' => 'U bent ingecheckt. Vergeet niet uit te checken wanneer u klaar bent.',
+        'facility_checkout' => 'U bent uitgecheckt. Bedankt!',
+      };
     }
   }
-  $destination = 'b';
-  if (in_array($a, ['pool_schedule', 'pool_schedule_clear'], true) && $poolDate) {
-    $destination .= '&pool_date=' . rawurlencode($poolDate);
-  }
-  go($a == 'report' || $role == 'guest' ? '' : $destination);
+  go();
 }
 
-//* info:  pagina
 $flash = $_SESSION['flash'] ?? '';
 unset($_SESSION['flash']);
-$newpin = $_SESSION['newpin'] ?? null;
-unset($_SESSION['newpin']); //* info: nieuwe pincode wordt maar één keer getoond
 $melden = $_GET['melden'] ?? '';
 if ($melden !== '' && !valid_key($melden))
   $melden = '';
-$view = match ($_GET['v'] ?? '') { 'b' => 'b', 'a' => 'a', 'p' => 'p', default => 'g'};
-if ($view == 'b' && !has_role('staff'))
-  $view = 'g';   // gasten komen niet op de beheerpagina
-if ($view == 'a' && !has_role('admin'))
-  $view = 'g';   // alleen Bert beheert accounts
-if ($view == 'p' && !has_role('staff'))
-  $view = 'g';   // pasbeheer: personeel en Bert
-$mustChange = $user && $user['must_change'];
-$eventPage = array_key_exists('event',$_GET);
-$requestedEventId=$_GET['event']??'';
-$eventAd = event_get(is_string($requestedEventId)?$requestedEventId:'');
-$eventAdPublished = event_ad_is_published($eventAd) && $eventAd['date']>=date('Y-m-d');
-$upcomingEvents = array_values(events_upcoming());
-$popupEvent = $upcomingEvents[0]??null;
-$showEventPopup = !$eventPage && !$melden && $view=='g' && !$mustChange && $popupEvent!==null;
-$poolEditDate = $_GET['pool_date'] ?? date('Y-m-d');
-if (!valid_pool_date($poolEditDate) || $poolEditDate < date('Y-m-d'))
-  $poolEditDate = date('Y-m-d');
-$poolEditTimes = $S['pool_schedule'][$poolEditDate] ?? pool_solar_times($poolEditDate);
-$poolEditIsScheduled = isset($S['pool_schedule'][$poolEditDate]);
-$open = array_filter($S['meld'], fn($m) => !$m['done']);
+$view = 'g';
+$mustChange = false;
+$open = reports_open();
 $dag = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'][date('w')];
-?>
 
-<!doctype html>
-<html lang="nl">
-
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <?php if($role=='guest' && !$mustChange && $view=='g' && !$melden && !$eventPage && !isset($_GET['events'])): ?>
-<script>
-window.setInterval(function(){
-  if(!document.querySelector('.facility-usage[open]')) window.location.reload();
-},10000);
-</script>
-<?php endif ?>
-<title>Boerencamping – Faciliteiten</title>
-  <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
-</head>
-
-
-<body>
-  <?php
-  include_once('views/header.php');
-  include_once('views/sidebar.php');
-  ?>
-  <main>
-    <?php if ($flash): ?>
-      <div class="alert"><?= h($flash) ?></div><?php endif ?>
-    <?php
-    if (!$eventPage && !$melden && !$mustChange && $view=='g') {
-      include __DIR__ . '/views/events.php';
-    }
-    if ($eventPage && (!$user || !$mustChange)) {
-      include __DIR__ . '/views/event.php';
-    } elseif (!$user) {
-      include __DIR__ . '/views/login.php';
-    } elseif ($mustChange) {
-      include __DIR__ . '/views/wachtwoord.php';
-    } elseif ($melden !== '') {
-      include __DIR__ . '/views/melden.php';
-    } elseif ($view == 'a') {
-      include __DIR__ . '/views/accounts.php';
-    } elseif ($view == 'p') {
-      include __DIR__ . '/views/passen.php';
-    } else {
-      include __DIR__ . '/views/' . ($view == 'b' ? ($role == 'admin' ? 'admin' : 'staff') : 'guest') . '.php';
-    }
-    ?>
-  </main>
-
-  <?php if($showEventPopup) include __DIR__ . '/views/event_popup.php'; ?>
-
-  <?php //* info: bevestigingsvenster. Zet data-confirm="vraag" (en optioneel data-confirm-label="Knoptekst") op een knop om er een modal bij te krijgen ?>
-  <dialog id="confirm-dialog" aria-labelledby="cd-text">
-    <form method="dialog">
-      <p id="cd-text"></p>
-      <div class="btns">
-      <button class="btn secondary" value="cancel">Annuleren</button>
-      <button class="btn primary" value="ok" id="cd-ok">Doorgaan</button>
-      </div>
-    </form>
-  </dialog>
-  <style>
-    #confirm-dialog {
-      border: 2px solid #1E6037;
-      border-radius: 12px;
-      padding: 1.25rem;
-      max-width: min(92vw, 26rem);
-      background: #fff;
-      color: #1F2A22
-    }
-
-    #confirm-dialog::backdrop {
-      background: rgba(0, 0, 0, .55)
-    }
-
-    #confirm-dialog p {
-      margin: 0 0 1rem;
-      font-size: 1.05rem
-    }
-  </style>
-  <script>
-    document.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-confirm]'); if (!b) return;
-      if (b.dataset.confirmed) { delete b.dataset.confirmed; return; }   // tweede klik, na bevestigen: formulier laten versturen
-      var dlg = document.getElementById('confirm-dialog');
-      if (!dlg.showModal) { if (!confirm(b.dataset.confirm)) e.preventDefault(); return; } // oude browser: gewone confirm
-      e.preventDefault();
-      document.getElementById('cd-text').textContent = b.dataset.confirm;
-      document.getElementById('cd-ok').textContent = b.dataset.confirmLabel || 'Doorgaan';
-      dlg.returnValue = '';
-      dlg.addEventListener('close', function () {
-        if (dlg.returnValue === 'ok') { b.dataset.confirmed = '1'; b.click(); }
-      }, { once: true });
-      dlg.showModal();
-    });
-  </script>
-</body>
-
-</html>
+$page = !$user ? 'login' : ($melden !== '' ? 'melden' : 'guest');
+include __DIR__ . '/views/layout.php';
