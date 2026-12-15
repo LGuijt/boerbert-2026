@@ -53,7 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($err)
       $_SESSION['flash'] = $err[0];
     else {
-      save();
       $_SESSION['flash'] = match ($a) {
         'report' => $p2 == 'maintenance' ? 'Uw onderhoudsverzoek is naar het personeel gestuurd.' : 'Bedankt! Het personeel is gewaarschuwd.',
         'facility_checkin' => 'U bent ingecheckt. Vergeet niet uit te checken wanneer u klaar bent.',
@@ -71,7 +70,7 @@ if ($melden !== '' && !valid_key($melden))
   $melden = '';
 $view = 'g';
 $mustChange = false;
-$open = array_filter($S['meld'], fn($m) => !$m['done']);
+$open = reports_open();
 $dag = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'][date('w')];
 
 $page = !$user ? 'login' : ($melden !== '' ? 'melden' : 'guest');

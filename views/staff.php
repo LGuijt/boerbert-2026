@@ -11,7 +11,7 @@
       $cap = capacity($id); ?>
       <div class="card">
         <h3><?= icon($f['i']) ?>   <?= h($f['n']) ?></h3>
-        <div class="mut">Nu: <?= count($S['in'][$id] ?? []) ?><?= $cap ? " / $cap" : '' ?></div>
+        <div class="mut">Nu: <?= count(facility_occupants($id)) ?><?= $cap ? " / $cap" : '' ?></div>
         <div class="pas-container">
           <button class="btn primary" name="x" value="scan:<?= $id ?>:in">Pas in</button>
           <button class="btn secondary" name="x" value="scan:<?= $id ?>:out">Pas uit</button>
@@ -22,7 +22,7 @@
           <?php if (isset($f['u'])):
             units($f['u'], 'admin');
           else: ?><button class="btn error" name="x"
-              value="defect:<?= $id ?>:<?= empty($S['def'][$id]) ? 'on' : 'off' ?>"><?= empty($S['def'][$id]) ? 'Defect melden' : 'Defect opheffen' ?></button><?php endif ?>
+              value="defect:<?= $id ?>:<?= !is_defect($id) ? 'on' : 'off' ?>"><?= !is_defect($id) ? 'Defect melden' : 'Defect opheffen' ?></button><?php endif ?>
         </div>
       </div>
     <?php endforeach ?>

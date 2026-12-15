@@ -60,7 +60,7 @@
 
     <?php if($cap && in_array($kleur,['ok','warn'])): ?><div class="bar"><i style="width:<?=min(100,$o/$cap*100)?>%"></i></div><?php endif ?>
     <div class="mut"><?=h($sub)?>
-      <?php if(isset($f['u']) && working($f['u'])<count($S['u'][$f['u']])): ?> · <?=working($f['u'])?> van <?=count($S['u'][$f['u']])?> werken<?php endif ?>
+      <?php if(isset($f['u']) && working($f['u'])<UNITS[$f['u']]['n']): ?> · <?=working($f['u'])?> van <?=UNITS[$f['u']]['n']?> werken<?php endif ?>
       <?=!empty($f['always']) ? ' · altijd open' : ''?></div>
     <?php if($role=='guest'):
       $guestPass=pass_get($user['id']); $guestUid=strtoupper((string)($guestPass['uid'] ?? ''));

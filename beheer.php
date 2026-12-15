@@ -119,7 +119,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($err)
       $_SESSION['flash'] = $err[0];
     else {
-      save();
       $msg = match ($a) {
         'report' => $p2 == 'maintenance' ? 'Het onderhoudsverzoek is gemeld.' : 'De melding is opgeslagen.',
         'maintenance_done' => 'Het onderhoudsverzoek is afgehandeld.',
@@ -151,9 +150,10 @@ $mustChange = $user && $user['must_change'];
 $poolEditDate = $_GET['pool_date'] ?? date('Y-m-d');
 if (!valid_pool_date($poolEditDate) || $poolEditDate < date('Y-m-d'))
   $poolEditDate = date('Y-m-d');
-$poolEditTimes = $S['pool_schedule'][$poolEditDate] ?? pool_solar_times($poolEditDate);
-$poolEditIsScheduled = isset($S['pool_schedule'][$poolEditDate]);
-$open = array_filter($S['meld'], fn($m) => !$m['done']);
+$poolEditScheduled = pool_schedule_get($poolEditDate);
+$poolEditIsScheduled = $poolEditScheduled !== null;
+$poolEditTimes = $poolEditScheduled ?? pool_solar_times($poolEditDate);
+$open = reports_open();
 $dag = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'][date('w')];
 
 $page = match (true) {
