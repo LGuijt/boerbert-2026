@@ -9,6 +9,7 @@
       <?php if (has_role('staff')): ?><a href="?v=p" class="<?= $view == 'p' ? 'on' : 'off' ?>">Passen</a><?php endif ?>
       <?php if (has_role('admin')): ?><a href="?v=a" class="<?= $view == 'a' ? 'on' : 'off' ?>">Accounts</a><?php endif ?>
       <a href="<?= $portal == 'beheer' ? '?v=g' : 'gast.inlog' ?>" class="<?= $view == 'g' ? 'on' : 'off' ?>">Gasten</a>
+      <?php if ($role == 'admin'): ?><a href="?v=b#event-ad-manager" class="<?= $view == 'b' ? 'on' : 'off' ?>">Evenementadvertentie</a><?php endif ?>
       <form method="post"><button name="x" value="logout">Uitloggen</button></form>
     </div>
   </nav>

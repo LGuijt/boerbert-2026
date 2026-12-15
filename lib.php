@@ -61,7 +61,125 @@ function state_open(){
   }
 }
 
-//* info: helpers (ongewijzigd)
+function migrate_legacy_event_ad(&$state){
+  if(!is_array($state['events']??null)) $state['events']=[];
+  if(!$state['events'] && is_array($state['event_ad']??null) && $state['event_ad']){
+    $legacyEvent=$state['event_ad'];
+    $legacyEvent['id']='legacy-event';
+    $state['events']['legacy-event']=$legacyEvent;
+  }
+  unset($state['event_ad']);
+}
+
+function event_ad_is_published($event){
+  return is_array($event) && !empty($event['active']) &&
+    is_string($event['title']??null) && trim($event['title'])!=='' &&
+    is_string($event['summary']??null) && trim($event['summary'])!=='' &&
+    is_string($event['details']??null) && trim($event['details'])!=='' &&
+    valid_pool_date($event['date']??'');
+}
+function events_all(){
+  global $S;
+  $events=[];
+  foreach($S['events']??[] as $id=>$event){
+    if(!is_array($event)) continue;
+    $event['id']=(string)($event['id']??$id);
+    $events[$event['id']]=$event;
+  }
+  uasort($events,function($a,$b){
+    $dateCompare=strcmp((string)($a['date']??''),(string)($b['date']??''));
+    if($dateCompare!==0) return $dateCompare;
+    $timeCompare=strcmp((string)($a['time']??''),(string)($b['time']??''));
+    return $timeCompare!==0 ? $timeCompare : strcmp((string)($a['title']??''),(string)($b['title']??''));
+  });
+  return $events;
+}
+function event_get($id){
+  if(!is_string($id) || !preg_match('/^[a-zA-Z0-9_-]{1,40}$/',$id)) return null;
+  $events=events_all();
+  return $events[$id]??null;
+}
+function events_upcoming(){
+  return array_filter(events_all(),fn($event)=>event_ad_is_published($event) && $event['date']>=date('Y-m-d'));
+}
+function event_labels($event){
+  if(!is_array($event) || !is_array($event['labels']??null)) return [];
+  return array_values(array_filter($event['labels'],fn($label)=>is_string($label) && trim($label)!==''));
+}
+function event_label_suggestions(){
+  $labels=[];
+  foreach(events_all() as $event){
+    foreach(event_labels($event) as $label){
+      $key=function_exists('mb_strtolower') ? mb_strtolower($label,'UTF-8') : strtolower($label);
+      if(!isset($labels[$key])) $labels[$key]=$label;
+    }
+  }
+  return array_values($labels);
+}
+function event_upsert($input){
+  global $S;
+  if(!is_array($input)) return [null,'Ongeldige evenementgegevens.'];
+  $events=events_all();
+  $rawId=$input['event_id']??'';
+  if(!is_string($rawId)) return [null,'Ongeldige evenementgegevens.'];
+  $id=trim($rawId);
+  if($id!=='' && !isset($events[$id])) return [null,'Dit evenement bestaat niet meer. Laad de beheerpagina opnieuw.'];
+  foreach(['event_title','event_date','event_time','event_location','event_summary','event_details','event_button','event_labels'] as $field){
+    if(isset($input[$field]) && !is_string($input[$field])) return [null,'Ongeldige evenementgegevens.'];
+  }
+  $fields=[
+    'title'=>trim((string)($input['event_title']??'')),
+    'date'=>trim((string)($input['event_date']??'')),
+    'time'=>trim((string)($input['event_time']??'')),
+    'location'=>trim((string)($input['event_location']??'')),
+    'summary'=>trim((string)($input['event_summary']??'')),
+    'details'=>trim((string)($input['event_details']??'')),
+    'button'=>trim((string)($input['event_button']??'')),
+  ];
+  $labels=[];
+  foreach(explode(',',(string)($input['event_labels']??'')) as $label){
+    $label=trim($label);
+    if($label==='') continue;
+    if(preg_match('/^.{1,32}$/us',$label)!==1 || preg_match('/[\x00-\x1F\x7F]/',$label)){
+      return [null,'Categorieën mogen maximaal 32 tekens bevatten en geen regeleinden.'];
+    }
+    $key=function_exists('mb_strtolower') ? mb_strtolower($label,'UTF-8') : strtolower($label);
+    if(!isset($labels[$key])) $labels[$key]=$label;
+  }
+  if(count($labels)>8) return [null,'Voeg maximaal 8 categorieën toe aan een evenement.'];
+  $fields['labels']=array_values($labels);
+  $limits=['title'=>80,'location'=>120,'summary'=>240,'details'=>5000,'button'=>40];
+  if($fields['title']==='' || $fields['summary']==='' || $fields['details']===''){
+    return [null,'Vul de titel, korte aankondiging en volledige informatie in.'];
+  }
+  foreach($limits as $field=>$limit){
+    if(strlen($fields[$field])>$limit) return [null,'Een of meer tekstvelden zijn te lang.'];
+  }
+  if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$fields['date']) ||
+     !valid_pool_date($fields['date'])){
+    return [null,'Vul een geldige datum voor het evenement in.'];
+  }
+  if($fields['time']!=='' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$fields['time'])){
+    return [null,'Vul een geldige begintijd in.'];
+  }
+  $fields['button']=$fields['button']!=='' ? $fields['button'] : 'Bekijk alle informatie';
+  $fields['active']=!empty($input['event_active']);
+  if($id==='') $id=bin2hex(random_bytes(8));
+  $fields['id']=$id;
+  $fields['updated']=bin2hex(random_bytes(8));
+  $S['events'][$id]=$fields;
+  return [$id,null];
+}
+function event_delete($id){
+  global $S;
+  if(!is_string($id) || !preg_match('/^[a-zA-Z0-9_-]{1,40}$/',$id) || !isset($S['events'][$id])){
+    return 'Dit evenement is niet gevonden.';
+  }
+  unset($S['events'][$id]);
+  return null;
+}
+
+//* info: helpers 
 function h($s){ return htmlspecialchars((string)$s,ENT_QUOTES); }
 function icon($name,$cls='icon'){ return '<img src="assets/icons/'.h($name).'.png" alt="" class="'.h($cls).'">'; }
 function valid_pool_date($date){
