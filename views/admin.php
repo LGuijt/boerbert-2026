@@ -35,19 +35,21 @@
           <?php if (isset($f['u'])):
             units($f['u'], 'admin');
           else: ?><button class="btn error" name="x"
-              value="defect:<?= $id ?>:<?= empty($S['def'][$id]) ? 'on' : 'off' ?>"><?= empty($S['def'][$id]) ? 'Defect melden' : 'Defect opheffen' ?></button><?php endif ?>
+              value="defect:<?= $id ?>:<?= !is_defect($id) ? 'on' : 'off' ?>"><?= !is_defect($id) ? 'Defect melden' : 'Defect opheffen' ?></button><?php endif ?>
         </div>
         <h4 class="occupancy-admin__title">Bezetting</h4>
-        <?php $currentOccupants = facility_occupants($id); ?>
+        <?php $currentOccupants = occupant_rows($id); ?>
         <?php if (!$currentOccupants): ?>
           <div class="mut">Niemand ingecheckt.</div>
         <?php else:
-          foreach ($currentOccupants as $uid):
-            $since = occupant_since($id, $uid);
-            $source = isset($S['web_in'][$id][$uid]) ? 'website' : 'RFID'; ?>
+          foreach ($currentOccupants as $o):
+            $uid = $o['uid'];
+            $since = strtotime($o['checked_in_at']);
+            $source = $o['source'] == 'web' ? 'website' : 'RFID'; ?>
             <div class="row occupancy-admin__row">
               <span><?= h(occupant_label($uid)) ?> ·
-                <?= $source ?>      <?= $since ? ' sinds ' . h(date($since < strtotime('today') ? 'd-m H:i' : 'H:i', $since)) : '' ?></span>
+                <?= $source ?>
+                <?= $since ? ' sinds ' . h(date($since < strtotime('today') ? 'd-m H:i' : 'H:i', $since)) : '' ?></span>
               <button class="btn error" name="x" value="occupancy_clear:<?= $id ?>:<?= h($uid) ?>"
                 data-confirm="Bezetting van <?= h(occupant_label($uid)) ?> wissen? Controleer eerst dat de faciliteit leeg is."
                 data-confirm-label="Bezetting wissen">Wissen</button>
@@ -59,7 +61,7 @@
   </div>
 
   <div class="card-grid">
-    <?php $recentOccupancyClears = array_reverse(array_slice($S['occupancy_log'] ?? [], -10));
+    <?php $recentOccupancyClears = occupancy_clears(10);
     if ($recentOccupancyClears): ?>
       <details class="facility-usage">
         <summary>Recent gewiste bezettingen</summary>
@@ -80,7 +82,8 @@
       </div>
       <div class="mut">Vandaag: <?= h($sunrise) ?> –
         <?= h($sunset) ?><?= $poolScheduleChanged ? ' (aangepast)' : ' (automatisch berekend)' ?> – het zwembad is nu
-        <?= $poolOpen ? 'open' : 'gesloten en leeg' ?></div>
+        <?= $poolOpen ? 'open' : 'gesloten en leeg' ?>
+      </div>
       <div class="pool-schedule">
         <label>Datum
           <input type="text" name="pool_date" value="<?= date('d/m/Y', strtotime($poolEditDate)) ?>"

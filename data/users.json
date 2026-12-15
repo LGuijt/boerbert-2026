@@ -10,5 +10,11 @@
         "role": "staff",
         "hash": "$2y$10$vfxSrcyMgty6a61bM8fRr.EDDBRFp2vc3Szv5bD3BUvC6JvkBmvWm",
         "must_change": false
+    },
+    "iemand": {
+        "name": "jane",
+        "role": "staff",
+        "hash": "$2y$10$CNL7FfdD4zUWm9jbutuIceGghC0\/WOlVWBZBVeEgeUXUEu0OPZ1x6",
+        "must_change": true
     }
 }
