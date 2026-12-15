@@ -231,7 +231,7 @@ h2 {
   width: 100%;
   min-height: 2px;
   border-radius: 4px 4px 0 0;
-  background: var(--available-border);
+  background: var(--action-border);
 }
 .analytics-hourly__axis {
   display: grid;
@@ -260,13 +260,13 @@ h2 {
   height: 10px;
   overflow: hidden;
   border-radius: 99px;
-  background: var(--line);
+  background: var(--action-bg);
 }
 .analytics-bars__track span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--available-border);
+  background: var(--action-border);
 }
 .analytics-bars__row strong {
   text-align: right;
@@ -721,7 +721,7 @@ h2 {
   display: block;
   min-height: 2px;
   border-radius: 2px 2px 0 0;
-  background: var(--available-border);
+  background: var(--action-border);
 }
 .facility-usage__axis {
   display: grid;
