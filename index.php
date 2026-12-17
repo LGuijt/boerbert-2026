@@ -52,44 +52,44 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     go();
   }
 
-  if($x=='event_save'){
-    if($role!='admin'){
-      $_SESSION['flash']='Geen toegang';
-      go();
-    }
-    [$savedId,$e]=event_upsert($_POST);
-    if($e){
-      $_SESSION['flash']=$e;
-      $_SESSION['event_draft']=[];
-      foreach(['event_id','event_title','event_date','event_time','event_location','event_summary','event_details','event_button','event_labels','event_active'] as $field){
-        if(isset($_POST[$field])) $_SESSION['event_draft'][$field]=$_POST[$field];
-      }
-      $_SESSION['event_draft']['event_active']=!empty($_POST['event_active'])?'1':'0';
-    } else {
-      save();
-      unset($_SESSION['event_draft']);
-      $_SESSION['flash']='Het evenement is opgeslagen.';
-      $_SESSION['event_draft']=[];
-    }
-    $editId=$savedId??trim((string)($_POST['event_id']??''));
-    go('b'.($editId!==''?'&edit_event='.rawurlencode($editId):'').'#event-ad-manager');
-  }
+  // if($x=='event_save'){
+  //   if($role!='admin'){
+  //     $_SESSION['flash']='Geen toegang';
+  //     go();
+  //   }
+  //   [$savedId,$e]=event_upsert($_POST);
+  //   if($e){
+  //     $_SESSION['flash']=$e;
+  //     $_SESSION['event_draft']=[];
+  //     foreach(['event_id','event_title','event_date','event_time','event_location','event_summary','event_details','event_button','event_labels','event_active'] as $field){
+  //       if(isset($_POST[$field])) $_SESSION['event_draft'][$field]=$_POST[$field];
+  //     }
+  //     $_SESSION['event_draft']['event_active']=!empty($_POST['event_active'])?'1':'0';
+  //   } else {
+  //     save();
+  //     unset($_SESSION['event_draft']);
+  //     $_SESSION['flash']='Het evenement is opgeslagen.';
+  //     $_SESSION['event_draft']=[];
+  //   }
+  //   $editId=$savedId??trim((string)($_POST['event_id']??''));
+  //   go('b'.($editId!==''?'&edit_event='.rawurlencode($editId):'').'#event-ad-manager');
+  // }
 
-  if($x=='event_delete'){
-    if($role!='admin'){
-      $_SESSION['flash']='Geen toegang';
-      go();
-    }
-    $deleteId=$_POST['event_id']??'';
-    $e=event_delete(is_string($deleteId)?$deleteId:'');
-    if($e) $_SESSION['flash']=$e;
-    else {
-      save();
-      unset($_SESSION['event_draft']);
-      $_SESSION['flash']='Het evenement is verwijderd.';
-    }
-    go('b#event-ad-manager');
-  }
+  // if($x=='event_delete'){
+  //   if($role!='admin'){
+  //     $_SESSION['flash']='Geen toegang';
+  //     go();
+  //   }
+  //   $deleteId=$_POST['event_id']??'';
+  //   $e=event_delete(is_string($deleteId)?$deleteId:'');
+  //   if($e) $_SESSION['flash']=$e;
+  //   else {
+  //     save();
+  //     unset($_SESSION['event_draft']);
+  //     $_SESSION['flash']='Het evenement is verwijderd.';
+  //   }
+  //   go('b#event-ad-manager');
+  // }
 
   if (in_array($x, ['adduser', 'resetpw', 'deluser'], true)) { // accountbeheer: alleen Bert
     if ($role != 'admin') {
@@ -173,6 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         'report' => $p2 == 'maintenance' ? 'Uw onderhoudsverzoek is naar het personeel gestuurd.' : 'Bedankt! Het personeel is gewaarschuwd.',
         'facility_checkin' => 'U bent ingecheckt. Vergeet niet uit te checken wanneer u klaar bent.',
         'facility_checkout' => 'U bent uitgecheckt. Bedankt!',
+        default => '',
       };
     }
   }

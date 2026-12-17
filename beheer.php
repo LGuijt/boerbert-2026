@@ -42,6 +42,41 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     go();
   }
 
+  if (in_array($x, ['event_save', 'event_delete'], true)) {
+    if ($role != 'admin') {
+      $_SESSION['flash'] = 'Geen toegang';
+      go();
+    }
+    if (!hash_equals($csrfToken, (string) ($_POST['csrf_token'] ?? ''))) {
+      $_SESSION['flash'] = 'De sessie is verlopen. Probeer het opnieuw.';
+      go('b');
+    }
+
+    if ($x == 'event_delete') {
+      $id = $_POST['event_id'] ?? '';
+      $e = event_delete(is_string($id) ? $id : '');
+      if (!$e) {
+        events_save();
+        unset($_SESSION['event_draft']);
+      }
+      $_SESSION['flash'] = $e ?: 'Het evenement is verwijderd.';
+      go('b#event-ad-manager');
+    }
+
+    [$savedId, $e] = event_upsert($_POST);
+    if ($e) {
+      $fields = ['event_id', 'event_title', 'event_date', 'event_time', 'event_location', 'event_summary', 'event_details', 'event_button', 'event_labels'];
+      $_SESSION['event_draft'] = array_intersect_key($_POST, array_flip($fields));
+      $_SESSION['event_draft']['event_active'] = !empty($_POST['event_active']) ? '1' : '0';
+    } else {
+      events_save();
+      unset($_SESSION['event_draft']);
+    }
+    $_SESSION['flash'] = $e ?: 'Het evenement is opgeslagen.';
+    $editId = (string) ($savedId ?? $_POST['event_id'] ?? '');
+    go('b' . ($editId !== '' ? '&edit_event=' . rawurlencode($editId) : '') . '#event-ad-manager');
+  }
+
   if ($x == 'occupancy_clear' || str_starts_with($x, 'occupancy_clear:')) {
     if (!hash_equals($csrfToken, (string) ($_POST['csrf_token'] ?? ''))) {
       $_SESSION['flash'] = 'De sessie is verlopen. Probeer het opnieuw.';
@@ -132,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
   }
   if ($a == 'report')
-  go('g');
+    go('g');
   go(in_array($a, ['pool_schedule', 'pool_schedule_clear'], true) && $poolDate ? 'b&pool_date=' . rawurlencode($poolDate) : 'b');
 }
 
@@ -143,7 +178,7 @@ unset($_SESSION['newpin']); // nieuwe pincode wordt maar één keer getoond
 $melden = $_GET['melden'] ?? '';
 if ($melden !== '' && !valid_key($melden))
   $melden = '';
-$view = match ($_GET['v'] ?? '') { 'g' => 'g', 'a' => 'a', 'p' => 'p', default => 'b' };
+$view = match ($_GET['v'] ?? '') { 'g' => 'g', 'a' => 'a', 'p' => 'p', default => 'b'};
 if ($view == 'a' && !has_role('admin'))
   $view = 'b';
 $mustChange = $user && $user['must_change'];

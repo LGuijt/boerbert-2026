@@ -33,8 +33,9 @@ function q($sql,$p=[]){ $st=db()->prepare($sql); $st->execute($p); return $st; }
 function now(){ return date('Y-m-d H:i:s'); }
 
 function state_open(){
-  global $poolOpen,$sunrise,$sunriseTime,$sunset,$sunsetTime,$poolOpensAt,$poolOpensDay,$poolScheduleChanged;
-  //* info: website-check-ins vervallen na vier uur
+  global $S,$poolOpen,$sunrise,$sunriseTime,$sunset,$sunsetTime,$poolOpensAt,$poolOpensDay,$poolScheduleChanged;
+  $S = events_load();
+  // de rest blijft hetzelfde
   q("UPDATE occupancies SET checked_out_at=DATE_ADD(checked_in_at, INTERVAL ? SECOND)
      WHERE source='web' AND checked_out_at IS NULL AND checked_in_at<?",
     [WEB_OCCUPANCY_TIMEOUT,date('Y-m-d H:i:s',time()-WEB_OCCUPANCY_TIMEOUT)]);
@@ -69,6 +70,19 @@ function migrate_legacy_event_ad(&$state){
     $state['events']['legacy-event']=$legacyEvent;
   }
   unset($state['event_ad']);
+}
+
+function events_load(){
+  $file = __DIR__.'/data/events.json';
+  if(!is_file($file)) $file = __DIR__.'/data/state.json'; // oude evenementen overnemen
+  $state = is_file($file) ? (json_decode(file_get_contents($file),true) ?: []) : [];
+  migrate_legacy_event_ad($state);
+  return ['events'=>$state['events']];
+}
+
+function events_save(){
+  global $S;
+  file_put_contents(__DIR__.'/data/events.json', json_encode(['events'=>$S['events'] ?? []]), LOCK_EX);
 }
 
 function event_ad_is_published($event){
